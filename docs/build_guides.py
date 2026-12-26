@@ -697,31 +697,20 @@ costing, always bring goods in through <strong>Record Purchase</strong>.</div>
 
 <h2 id="ownproducts">Managing your own products, categories and suppliers</h2>
 <h3>Adding a product</h3>
-<div class="warn"><strong>Link medicines to the standard catalogue whenever you can — it's strongly
-recommended, not required.</strong> If Product Type is <em>Medicine</em>, the <strong>Catalogue
-Product</strong> field near the top of this form is where you search it out — by generic name,
-brand or ATC code. Once picked, the Name and Generic Name below are taken from the catalogue and
-can't be typed over — that's deliberate, it's what stops "Paracetamol", "paracetamol 500mg" and
-"PCM 500" becoming three unrelated products, and lets group reporting add the same medicine
-together across pharmacies. If the catalogue genuinely doesn't have what you need, you can leave
-it blank and type the name yourself — the form still saves it, just flagged with a
-<strong>Not Standardised</strong> badge on the list and detail page as a reminder to link it
-later if it turns out to exist. Every <strong>other</strong> product type — Cosmetic, Medical
-Supply, Supplement, Baby &amp; Mother Care, Medical Device, Other — was never subject to this at
-all; a perfume, a bandage or a blood-pressure monitor is typed in below exactly as before.</div>
+<div class="warn"><strong>Pick every medicine from the catalogue.</strong> Product Name, Generic
+Name and Category are filled in from the entry and can't be typed. If a medicine is missing, ask the
+platform administrator to add it. For anything that is not a medicine — a cosmetic, a dressing, a
+device — tick <strong>Not a medicine</strong> and type the name.</div>
 <div class="card"><ol class="steps">
   <li><strong>Menu → Medicines → Add Medicine</strong><span>The same form covers every product
       type, not just medicines.</span></li>
-  <li><strong>Set the Product Type first</strong><span>It decides whether a catalogue link is
-      required and whether an expiry date is required — see below.</span></li>
-  <li><strong>Medicine only: pick the Catalogue Product</strong><span>Search by generic name,
-      brand or ATC code. Only entries you haven't already registered are offered.</span></li>
-  <li><strong>Name, generic name, brand</strong><span>For a non-medicine type, use the name staff
-      will actually search for — consistency matters more than perfection. For a medicine, these
-      are filled in for you from the catalogue link.</span></li>
-  <li><strong>Category and Supplier</strong><span>Both are searchable dropdowns — start typing.</span></li>
-  <li><strong>Barcode</strong><span>If the pack has one, enter it. This is what makes scanning at
-      the till work.</span></li>
+  <li><strong>Pick the medicine</strong><span>Search by generic name. The box below shows the name
+      and category that will be saved.</span></li>
+  <li><strong>Strength and brand</strong><span>If the entry lists several strengths, choose the one on
+      the pack. Add the brand if you stock more than one.</span></li>
+  <li><strong>Supplier</strong><span>A searchable dropdown — start typing.</span></li>
+  <li><strong>Barcode</strong><span>The number under the black bars on the pack. Click the field and
+      scan it, or type it. This is what makes scanning at the till work.</span></li>
   <li><strong>Batch number, manufacturing and expiry dates</strong><span>Expiry is required for
       anything consumable.</span></li>
   <li><strong>Prices</strong><span><em>Purchase Price</em> is the current headline cost (a reference
@@ -740,10 +729,9 @@ all; a perfume, a bandage or a blood-pressure monitor is typed in below exactly 
 product; its sales history stays intact. Deleting is blocked anyway once a product has been sold.</div>
 
 <h3>Categories</h3>
-<div class="card"><p style="margin:0">Menu → <strong>Medicines</strong> →
-<strong>Categories</strong>. Keep them broad enough to be useful — a category with one product in it
-helps nobody. A category cannot be deleted while products are still assigned to it; move them
-first.</p></div>
+<div class="card"><p style="margin:0">Menu → <strong>Categories</strong>. Categories come from one
+standard list managed by the platform administrator. One you made up earlier is marked <strong>Not in
+the standard list</strong>: use <strong>Move to standard</strong> to refile its products.</p></div>
 
 <h3>Suppliers</h3>
 <div class="card"><p style="margin:0">Menu → <strong>Suppliers</strong>. Record the contact person
@@ -1046,7 +1034,7 @@ def guide_admin():
       and report.</span></li>
   <li><strong>Create real staff accounts</strong><span>One per person — never a shared login, or
       the audit log becomes worthless.</span></li>
-  <li><strong>Set up categories and suppliers</strong><span>Or have your Store Manager do it.</span></li>
+  <li><strong>Set up suppliers</strong><span>Or have your Store Manager do it.</span></li>
   <li><strong>Load the catalogue</strong><span>Bring opening stock in through
       <em>Record Purchase</em> where you can, so costs are accurate from day one.</span></li>
   <li><strong>Schedule the notification refresh</strong><span>See the Notifications section.</span></li>
@@ -1167,18 +1155,12 @@ classes, ATC codes) is shared reference data across every pharmacy on the platfo
 pharmacy's own data. Letting each pharmacy's Administrator browse or edit it directly meant
 one company's sloppy addition could quietly affect every other company's reports. It's now
 managed by platform staff only.</p>
-<p style="margin:0">This doesn't block your staff from adding stock — Store Managers still search and
-link new medicines against the catalogue from <strong>Add Medicine</strong>, exactly as before,
-and it's still strongly recommended: it's what keeps the same medicine reading the same way
-across every pharmacy in reporting. It's no longer <em>required</em>, though — a genuine medicine
-that isn't on the catalogue can still be added, typed in by hand, and is simply flagged
-<strong>Not Standardised</strong> on the medicine list so it stays easy to reconcile later.
-What's gone is the separate "browse the catalogue" screen and the ability to add a new catalogue
-entry yourselves; if staff can't find something and it should really be standard, escalate it to
-platform administration to add.</p>
+<p style="margin:0">Store Managers pick each new medicine from the catalogue in <strong>Add
+Medicine</strong>, and its name, generic name and category come with it. If a medicine is missing, ask
+platform administration to add it. The category list is managed in the same place.</p>
 </div>
 <div class="note">If you also happen to be the platform administrator for this installation,
-that's a separate account and a separate part of the system (Pharmacies + Standard Catalogue,
+that's a separate account and a separate part of the system (Pharmacies, Standard Catalogue and Standard Categories,
 only visible when signed in as platform staff) — not something reachable from this pharmacy's
 own Administrator login.</div>
 
@@ -1310,8 +1292,8 @@ profit on sales already made.</div>
  <tr><th>Task</th><th>Where</th><th>Watch out for</th></tr>
  <tr><td>Sell at the till</td><td>Point of Sale</td><td>Rx items prompt for confirmation</td></tr>
  <tr><td>Record a delivery</td><td>Purchases → Record Purchase</td><td>Cannot be edited after saving</td></tr>
- <tr><td>Add a product</td><td>Medicines → Add Medicine</td><td>Medicines must link to the
-     Standard Catalogue first — non-medicine types don't need one</td></tr>
+ <tr><td>Add a product</td><td>Medicines → Add Medicine</td><td>Medicines are picked
+     from the catalogue; other products can be typed in</td></tr>
  <tr><td>Correct a stock count</td><td>Inventory → Record Stock Movement</td>
      <td>Stock Adjustment takes the <strong>counted total</strong>, not the difference</td></tr>
  <tr><td>Write off expired stock</td><td>Stock Out</td><td>Put the reason in</td></tr>

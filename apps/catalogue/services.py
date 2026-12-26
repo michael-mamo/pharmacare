@@ -20,20 +20,10 @@ def register_product(*, catalogue_product, category, branch=None, supplier=None,
                      tax_percent=None, user=None):
     """Creates a `Medicine` from a catalogue record.
 
-    Refuses to create a second stock item for the same catalogue record,
-    because two rows for one identity is precisely the duplication the
-    catalogue exists to prevent — the caller is told which record already
-    exists so they can edit it instead.
+    `Medicine.clean()` refuses a second stock item for the same entry,
+    strength and brand, and names the one that already exists.
     """
     from apps.medicine.models import Medicine
-
-    existing = Medicine.objects.filter(catalogue_product=catalogue_product).first()
-    if existing:
-        raise ValidationError(
-            _('"%(name)s" is already registered as %(code)s. Edit that product '
-              "instead of registering it twice.")
-            % {"name": catalogue_product.display_name, "code": existing.code}
-        )
 
     if catalogue_product.product_type != "DEVICE" and expiry_date is None:
         # Mirrors Medicine.clean(), but caught here so the message names the

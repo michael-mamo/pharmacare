@@ -24,7 +24,7 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import UpdateView, View
 
-from apps.accounts.permissions import AdministratorRequiredMixin
+from apps.accounts.permissions import AdministratorRequiredMixin, PlatformStaffRequiredMixin
 
 from .models import PharmacySettings
 
@@ -97,8 +97,10 @@ class PharmacySettingsUpdateView(AdministratorRequiredMixin, UpdateView):
         return context
 
 
-class DatabaseBackupView(AdministratorRequiredMixin, View):
-    """Downloads a database backup. SQLite only — see module docstring for
+class DatabaseBackupView(PlatformStaffRequiredMixin, View):
+    """Platform staff only: the file holds every pharmacy's data.
+
+    Downloads a database backup. SQLite only — see module docstring for
     why PostgreSQL is redirected to pg_dump rather than faked here."""
 
     def post(self, request):

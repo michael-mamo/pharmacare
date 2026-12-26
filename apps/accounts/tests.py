@@ -92,10 +92,14 @@ class PageAccessTests(TestCase):
                                       Role.PHARMACIST: 403, Role.CASHIER: 403}),
         ("inventory:reorder_plan", {Role.ADMINISTRATOR: 200, Role.STORE_MANAGER: 200,
                                     Role.PHARMACIST: 403, Role.CASHIER: 403}),
-        ("catalogue:product_list", {Role.ADMINISTRATOR: 200, Role.STORE_MANAGER: 200,
-                                    Role.PHARMACIST: 200, Role.CASHIER: 200}),
-        ("catalogue:product_create", {Role.ADMINISTRATOR: 200, Role.STORE_MANAGER: 200,
+        # The standard catalogue is platform reference data: no pharmacy role
+        # reaches it (see apps.catalogue.views).
+        ("catalogue:product_list", {Role.ADMINISTRATOR: 403, Role.STORE_MANAGER: 403,
+                                    Role.PHARMACIST: 403, Role.CASHIER: 403}),
+        ("catalogue:product_create", {Role.ADMINISTRATOR: 403, Role.STORE_MANAGER: 403,
                                       Role.PHARMACIST: 403, Role.CASHIER: 403}),
+        ("catalogue:category_list", {Role.ADMINISTRATOR: 403, Role.STORE_MANAGER: 403,
+                                     Role.PHARMACIST: 403, Role.CASHIER: 403}),
         ("branches:branch_list", {Role.ADMINISTRATOR: 200, Role.STORE_MANAGER: 403,
                                   Role.PHARMACIST: 403, Role.CASHIER: 403}),
         ("audit:list", {Role.ADMINISTRATOR: 200, Role.STORE_MANAGER: 403,

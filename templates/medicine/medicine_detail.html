@@ -39,6 +39,7 @@
             <table class="table table-borderless">
                 <tr><th class="text-muted" style="width:220px;">{% trans "Code" %}</th><td>{{ medicine.code }}</td></tr>
                 <tr><th class="text-muted">{% trans "Barcode" %}</th><td>{{ medicine.barcode|default:"—" }}</td></tr>
+                <tr><th class="text-muted">{% trans "Strength" %}</th><td>{{ medicine.strength|default:"—" }}</td></tr>
                 <tr><th class="text-muted">{% trans "Brand" %}</th><td>{{ medicine.brand|default:"—" }}</td></tr>
                 <tr><th class="text-muted">{% trans "Category" %}</th><td>{{ medicine.category.name }}</td></tr>
                 <tr><th class="text-muted">{% trans "Supplier" %}</th><td>{{ medicine.supplier.name|default:"—" }}</td></tr>

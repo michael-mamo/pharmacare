@@ -18,6 +18,7 @@ from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 from apps.accounts.middleware import get_current_ip, get_current_user
+from apps.organizations.models import get_current_organization
 
 from .models import AuditAction, AuditLog
 
@@ -28,6 +29,8 @@ AUDITED_MODELS = {
     "accounts.User",
     "medicine.Medicine",
     "medicine.Category",
+    "catalogue.CatalogueCategory",
+    "catalogue.CatalogueProduct",
     "suppliers.Supplier",
     "customers.Customer",
     "purchases.PurchaseInvoice",
@@ -43,12 +46,24 @@ def _label(instance):
     return f"{meta.app_label}.{meta.object_name}"
 
 
+def _organization_id(instance, user):
+    """The pharmacy an entry belongs to: the record's own first, so platform
+    staff changing a pharmacy's data still show up in that pharmacy's log."""
+    current = get_current_organization()
+    return (
+        getattr(instance, "organization_id", None)
+        or (current.pk if current else None)
+        or getattr(user, "organization_id", None)
+    )
+
+
 def _write(action, instance=None, extra=""):
     """Never let an audit failure break the operation being audited."""
     try:
         user = get_current_user()
         authenticated = bool(user and getattr(user, "is_authenticated", False))
         AuditLog.objects.create(
+            organization_id=_organization_id(instance, user if authenticated else None),
             user=user if authenticated else None,
             username=(user.username if authenticated else ""),
             action=action,
@@ -80,6 +95,7 @@ def audit_delete(sender, instance, **kwargs):
 def audit_login(sender, request, user, **kwargs):
     try:
         AuditLog.objects.create(
+            organization_id=user.organization_id,
             user=user, username=user.username, action=AuditAction.LOGIN,
             ip_address=get_current_ip(),
         )
@@ -93,6 +109,7 @@ def audit_logout(sender, request, user, **kwargs):
         return
     try:
         AuditLog.objects.create(
+            organization_id=user.organization_id,
             user=user, username=user.username, action=AuditAction.LOGOUT,
             ip_address=get_current_ip(),
         )
@@ -105,9 +122,14 @@ def audit_login_failed(sender, credentials, **kwargs):
     """Failed logins matter more than successful ones for spotting an attack.
     Only the attempted username is stored — never the submitted password."""
     try:
+        from apps.accounts.models import User
+
+        username = str(credentials.get("username", ""))[:150]
         AuditLog.objects.create(
+            organization_id=User.objects.filter(username=username)
+            .values_list("organization_id", flat=True).first(),
             user=None,
-            username=str(credentials.get("username", ""))[:150],
+            username=username,
             action=AuditAction.LOGIN_FAILED,
             ip_address=get_current_ip(),
         )

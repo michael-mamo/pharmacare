@@ -10,11 +10,9 @@
       {% trans "Register your stock against a standard record instead of typing names. This keeps naming consistent and makes group reporting possible." %}
     </p>
   </div>
-  {% if can_manage %}
   <a href="{% url 'catalogue:product_create' %}" class="btn btn-outline-brand">
     <i class="fa-solid fa-plus me-2"></i>{% trans "Add Catalogue Entry" %}
   </a>
-  {% endif %}
 </div>
 
 <div class="row g-3 mb-3">
@@ -107,10 +105,9 @@
             {% else %}<span class="text-muted small">{% trans "Not stocked" %}</span>{% endif %}
           </td>
           <td class="text-end">
-            {% if p.registration_count %}
-            <a href="{% url 'catalogue:product_detail' p.pk %}" class="btn btn-sm btn-light">{% trans "View" %}</a>
-            {% elif can_manage %}
-            <a href="{% url 'catalogue:register' p.pk %}" class="btn btn-sm btn-brand">{% trans "Register" %}</a>
+            <a href="{% url 'catalogue:product_update' p.pk %}" class="btn btn-sm btn-light" title="{% trans 'Edit' %}"><i class="fa-solid fa-pen"></i></a>
+            {% if request.organization and can_manage %}
+            <a href="{% url 'medicine:medicine_create' %}?catalogue={{ p.pk }}" class="btn btn-sm btn-brand">{% trans "Register" %}</a>
             {% endif %}
           </td>
         </tr>

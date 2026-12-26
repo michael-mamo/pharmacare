@@ -30,6 +30,8 @@ reconciled against, the Ethiopian Food and Drug Authority's own published
 list, and `data_source` set accordingly. `import_catalogue` accepts a CSV so
 that can be done without code changes.
 """
+import re
+
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
@@ -100,11 +102,11 @@ class ScheduleClass(models.TextChoices):
 
 
 class CatalogueCategory(models.Model):
-    """Therapeutic grouping, independent of any pharmacy's own categories.
+    """The one standard category list, managed by platform staff.
 
-    A pharmacy's `medicine.Category` is theirs to arrange as they like (by
-    shelf, by supplier, however they work). This is the clinical grouping,
-    which has to stay stable for reporting to mean anything.
+    Every pharmacy files its products under these. `medicine.Category` is a
+    pharmacy's own copy of the entries it uses, matched by name — see
+    `apps.catalogue.categories`, which keeps the copies in step.
     """
 
     name = models.CharField(max_length=120, unique=True, verbose_name=_("Name"))
@@ -253,6 +255,39 @@ class CatalogueProduct(models.Model):
         if self.strength:
             parts.append(self.strength)
         return " ".join(str(p) for p in parts)
+
+    @property
+    def has_several_strengths(self):
+        """The essential-medicines list often puts every strength of a form in
+        one row ("100mg, 200mg, 400mg"). A pharmacy stocks one of them."""
+        return "," in self.strength or ";" in self.strength
+
+    @property
+    def strength_options(self):
+        """Individual strengths to suggest, e.g. "125,250mg/5ml (syrup)" gives
+        "125mg/5ml (syrup)" and "250mg/5ml (syrup)". Suggestions only: the
+        source text is free-form, so staff may type what the pack says."""
+        if not self.has_several_strengths:
+            return [self.strength] if self.strength else []
+        options = []
+        for group in self.strength.split(";"):
+            note = re.search(r"\s*(\([^()]*\))\s*$", group)
+            suffix = f" {note.group(1)}" if note else ""
+            body = group[:note.start()] if note else group
+            unit = ""
+            found = []
+            # Right to left, so a bare number picks up the unit that follows it.
+            for part in reversed(re.split(r",(?!000)", body)):
+                part = part.strip()
+                if re.fullmatch(r"[\d.+\-]+", part):
+                    part += unit
+                else:
+                    match = re.match(r"[\d.+\-]+(.*)", part)
+                    unit = match.group(1) if match else ""
+                if part:
+                    found.append(part + suffix)
+            options += reversed(found)
+        return list(dict.fromkeys(options))
 
     @property
     def requires_prescription(self):

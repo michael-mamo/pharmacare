@@ -383,19 +383,39 @@ class TenantManager(models.Manager.from_queryset(OrganizationQuerySet)):
     manager, which is the outcome this class exists to prevent.
     """
 
+    #: Lookup from the model to its organization. Models that have no
+    #: organization column of their own (stock rows, batches, sale lines)
+    #: reach it through a relation — see `scoped_through`.
+    organization_path = "organization"
+
     def get_queryset(self):
         queryset = super().get_queryset()
         if is_unscoped():
             return queryset
         organization = get_current_organization()
         if organization is not None:
-            return queryset.filter(organization=organization)
+            return queryset.filter(**{self.organization_path: organization})
         if is_strict():
             # A web request with no resolved organization gets nothing. Fail
             # closed: showing every company's data would be far worse than
             # showing an empty page.
             return queryset.none()
         return queryset
+
+
+def scoped_through(path):
+    """A TenantManager for a model that belongs to an organization *indirectly*.
+
+        class StockBatch(models.Model):
+            objects = scoped_through("medicine__organization")
+
+    Without this, child tables such as batches and stock movements used a
+    plain manager, and any view that queried them directly returned every
+    pharmacy's rows. The path is a class attribute rather than a constructor
+    argument because Django re-creates managers without arguments when it
+    builds related managers.
+    """
+    return type("ScopedTenantManager", (TenantManager,), {"organization_path": path})()
 
 
 class OrganizationOwnedModel(models.Model):
@@ -416,6 +436,33 @@ class OrganizationOwnedModel(models.Model):
 
     class Meta:
         abstract = True
+
+    #: Fields that must be unique *within one pharmacy* (two pharmacies may
+    #: both have an "Antibiotics" category). Backed by a UniqueConstraint on
+    #: each model; listed here so forms report a duplicate as a readable
+    #: message — Django skips constraint checks involving `organization`
+    #: because that column is never on the form.
+    unique_within_organization = ()
+
+    def validate_unique(self, exclude=None):
+        from django.core.exceptions import ValidationError
+
+        super().validate_unique(exclude=exclude)
+        organization = self.organization or self._infer_organization()
+        if organization is None:
+            return
+        errors = {}
+        for name in self.unique_within_organization:
+            value = getattr(self, name)
+            if (exclude and name in exclude) or value in (None, ""):
+                continue
+            clash = type(self).all_objects.filter(
+                **{"organization": organization, name: value}
+            ).exclude(pk=self.pk)
+            if clash.exists():
+                errors[name] = _("Already in use by another record in this pharmacy.")
+        if errors:
+            raise ValidationError(errors)
 
     #: Nullable on purpose. Rows created before tenancy existed have no
     #: organization, and a non-null column would have required inventing one

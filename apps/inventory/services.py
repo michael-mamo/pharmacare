@@ -15,7 +15,8 @@ from .models import MovementType, StockMovement
 
 @transaction.atomic
 def apply_stock_movement(*, medicine_id, movement_type, quantity, branch=None,
-                         destination_branch=None, destination="", reason="", user=None):
+                         destination_branch=None, destination="", reason="", user=None,
+                         expiry_date=None, batch_number=""):
     """Applies a stock movement at one branch and records it.
 
     Raises ValidationError for invalid input (Stock Out exceeding stock, a
@@ -60,6 +61,7 @@ def apply_stock_movement(*, medicine_id, movement_type, quantity, branch=None,
             unit_cost=medicine.purchase_price or 0, source="ADJUSTMENT",
             ledger_source="STOCK_IN", reference=str(reason or "")[:60],
             note=str(reason or _("Stock In"))[:200], user=user,
+            expiry_date=expiry_date, batch_number=batch_number,
         )
         quantity_after = quantity_before + quantity
 
@@ -83,7 +85,7 @@ def apply_stock_movement(*, medicine_id, movement_type, quantity, branch=None,
                 branch=branch, medicine=medicine, quantity=delta,
                 unit_cost=medicine.purchase_price or 0, source="ADJUSTMENT",
                 ledger_source="ADJUSTMENT", note=str(reason or _("Stock count adjustment"))[:200],
-                user=user,
+                user=user, expiry_date=expiry_date, batch_number=batch_number,
             )
         elif delta < 0:
             consume_stock(medicine=medicine, quantity=-delta, branch=branch,

@@ -35,7 +35,9 @@ STOCK_ROLES = "ADMIN,STORE_MANAGER,PHARMACIST"
 
 def _upsert(dedupe_key, **fields):
     """Creates the alert or reactivates/updates an existing one."""
-    notification, created = Notification.objects.get_or_create(
+    # Keys contain record ids, so they are unique platform-wide. Looking them
+    # up unscoped also adopts alerts that have no pharmacy recorded yet.
+    notification, created = Notification.all_objects.get_or_create(
         dedupe_key=dedupe_key, defaults=fields
     )
     if not created:
@@ -88,6 +90,7 @@ def refresh_notifications():
             link=reverse("medicine:medicine_detail", kwargs={"pk": m.pk}),
             target_roles=STOCK_ROLES,
             branch=branch,
+            organization=m.organization,
         )
 
     # ---- Expired / expiring ------------------------------------------
@@ -113,6 +116,7 @@ def refresh_notifications():
             message=message,
             link=reverse("medicine:medicine_detail", kwargs={"pk": m.pk}),
             target_roles=STOCK_ROLES,
+            organization=m.organization,
         )
 
     # ---- Pending payments --------------------------------------------
@@ -137,6 +141,7 @@ def refresh_notifications():
                 link=reverse("sales:sale_detail", kwargs={"pk": sale.pk}),
                 target_roles=MANAGER_ROLES,
                 branch=sale.branch,
+                organization=sale.organization,
             )
 
     # ---- Resolve conditions that no longer hold -----------------------
@@ -169,6 +174,7 @@ def notify_new_purchase(invoice):
         link=reverse("purchases:purchase_detail", kwargs={"pk": invoice.pk}),
         target_roles=MANAGER_ROLES,
         branch=invoice.branch,
+        organization=invoice.organization,
     )
 
 
@@ -187,6 +193,7 @@ def notify_large_sale(sale):
         link=reverse("sales:sale_detail", kwargs={"pk": sale.pk}),
         target_roles=MANAGER_ROLES,
         branch=sale.branch,
+        organization=sale.organization,
     )
 
 

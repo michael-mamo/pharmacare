@@ -196,6 +196,9 @@ class StaffUpdateView(OrganizationStaffQuerysetMixin, AdministratorRequiredMixin
     success_url = reverse_lazy("accounts:staff_list")
 
     def form_valid(self, form):
+        if form.instance.pk == self.request.user.pk and not form.cleaned_data["is_active_employee"]:
+            form.add_error("is_active_employee", "You cannot deactivate your own account.")
+            return self.form_invalid(form)
         messages.success(self.request, "Staff account updated successfully.")
         return super().form_valid(form)
 

@@ -57,6 +57,8 @@
           <div class="col-md-2">{{ form.new_selling_price|as_crispy_field }}</div>
           <div class="col-md-2">{{ form.discount_percent|as_crispy_field }}</div>
           <div class="col-md-1">{{ form.vat_percent|as_crispy_field }}</div>
+          <div class="col-md-3">{{ form.batch_number|as_crispy_field }}</div>
+          <div class="col-md-3">{{ form.expiry_date|as_crispy_field }}</div>
         </div>
         <div class="text-end small text-muted">
           {% trans "Line total" %}: <span class="line-total">0.00</span> {{ PHARMACY_CURRENCY }}
@@ -83,6 +85,8 @@
           <div class="col-md-2">{{ formset.empty_form.new_selling_price|as_crispy_field }}</div>
           <div class="col-md-2">{{ formset.empty_form.discount_percent|as_crispy_field }}</div>
           <div class="col-md-1">{{ formset.empty_form.vat_percent|as_crispy_field }}</div>
+          <div class="col-md-3">{{ formset.empty_form.batch_number|as_crispy_field }}</div>
+          <div class="col-md-3">{{ formset.empty_form.expiry_date|as_crispy_field }}</div>
         </div>
         <div class="text-end small text-muted">
           {% trans "Line total" %}: <span class="line-total">0.00</span> {{ PHARMACY_CURRENCY }}

@@ -31,6 +31,13 @@ class AuditLog(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="audit_entries", verbose_name=_("User"),
     )
+    # No database constraint: the trail must outlive the pharmacy it describes,
+    # and entries are written while a pharmacy's own rows are being deleted.
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.DO_NOTHING, db_constraint=False,
+        null=True, blank=True, related_name="+", verbose_name=_("Organization"),
+        help_text=_("The pharmacy this entry belongs to. Blank for platform activity."),
+    )
     # Kept as text as well as FK: if a staff account is deleted the FK nulls
     # out, but the audit trail must still say who did it.
     username = models.CharField(max_length=150, blank=True, verbose_name=_("Username"))

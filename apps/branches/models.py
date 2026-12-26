@@ -34,6 +34,7 @@ from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 from apps.organizations.models import OrganizationOwnedModel
 
 phone_validator = RegexValidator(
@@ -43,7 +44,7 @@ phone_validator = RegexValidator(
 
 
 class Branch(OrganizationOwnedModel):
-    name = models.CharField(max_length=120, unique=True, verbose_name=_("Branch Name"))
+    name = models.CharField(max_length=120, verbose_name=_("Branch Name"))
     code = models.CharField(
         max_length=12, unique=True, editable=False, verbose_name=_("Branch Code"),
         help_text=_("Auto-generated, e.g. BR-001. Appears on invoices and reports."),
@@ -79,10 +80,17 @@ class Branch(OrganizationOwnedModel):
     opened_on = models.DateField(null=True, blank=True, verbose_name=_("Opened On"))
     created_at = models.DateTimeField(auto_now_add=True)
 
+    unique_within_organization = ("name",)
+
     class Meta:
         verbose_name = _("Branch")
         verbose_name_plural = _("Branches")
         ordering = ["-is_main", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"], name="unique_branch_name_per_organization"
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -102,7 +110,9 @@ class Branch(OrganizationOwnedModel):
             super().save(update_fields=["code"])
         # Enforce a single main branch here rather than relying on callers.
         if self.is_main:
-            Branch.objects.exclude(pk=self.pk).filter(is_main=True).update(is_main=False)
+            Branch.all_objects.filter(
+                organization_id=self.organization_id, is_main=True
+            ).exclude(pk=self.pk).update(is_main=False)
 
     def delete(self, *args, **kwargs):
         """Blocked once the branch has trading history. Deleting it would
@@ -166,6 +176,8 @@ class BranchStock(models.Model):
         help_text=_("Where this sits in this particular branch, e.g. 'Aisle 3, Shelf B'."),
     )
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = scoped_through("branch__organization")
 
     class Meta:
         verbose_name = _("Branch Stock Level")

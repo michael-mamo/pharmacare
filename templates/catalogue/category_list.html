@@ -1,0 +1,36 @@
+{% extends "layout_app.html" %}
+{% load i18n %}
+{% block title %}{% trans "Standard Categories" %}{% endblock %}
+{% block page_heading %}{% trans "Standard Categories" %}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="brand-font mb-0">{% trans "Standard Categories" %}</h4>
+    <p class="text-muted mb-0">{% trans "The one category list every pharmacy uses when registering products." %}</p>
+  </div>
+  <a href="{% url 'catalogue:category_create' %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>{% trans "Add Category" %}</a>
+</div>
+<div class="panel"><div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr>
+      <th>{% trans "Name" %}</th><th>{% trans "Description" %}</th>
+      <th class="text-end">{% trans "Catalogue entries" %}</th><th class="text-end">{% trans "Actions" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <td class="fw-semibold">{{ c.name }}</td>
+        <td class="text-muted">{{ c.description|default:"—" }}</td>
+        <td class="text-end"><a href="{% url 'catalogue:product_list' %}?category={{ c.pk }}">{{ c.product_count }}</a></td>
+        <td class="text-end text-nowrap">
+          <a href="{% url 'catalogue:category_update' c.pk %}" class="btn btn-sm btn-light" title="{% trans 'Edit' %}"><i class="fa-solid fa-pen"></i></a>
+          <a href="{% url 'catalogue:category_delete' c.pk %}" class="btn btn-sm btn-light text-danger" title="{% trans 'Delete' %}"><i class="fa-solid fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="text-center text-muted py-4">{% trans "No categories found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

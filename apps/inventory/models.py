@@ -21,6 +21,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 
 from apps.accounts.models import User
 from apps.medicine.models import Medicine
@@ -67,6 +68,8 @@ class StockMovement(models.Model):
         related_name="stock_movements", verbose_name=_("Performed By"),
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Date"))
+
+    objects = scoped_through("medicine__organization")
 
     class Meta:
         verbose_name = _("Stock Movement")

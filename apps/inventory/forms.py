@@ -36,6 +36,15 @@ class StockMovementForm(forms.Form):
             "least 1 unit."
         ),
     )
+    batch_number = forms.CharField(
+        label=_("Batch Number"), required=False, max_length=60,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    expiry_date = forms.DateField(
+        label=_("Expiry Date"), required=False,
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+        help_text=_("Required for Stock In, unless the product does not expire."),
+    )
     destination = forms.CharField(
         label=_("Destination"),
         required=False, widget=forms.TextInput(attrs={"class": "form-control"}),
@@ -61,6 +70,10 @@ class StockMovementForm(forms.Form):
                 Column("quantity", css_class="col-md-6"),
                 Column("destination", css_class="col-md-6"),
             ),
+            Row(
+                Column("batch_number", css_class="col-md-6"),
+                Column("expiry_date", css_class="col-md-6"),
+            ),
             "reason",
         )
 
@@ -69,6 +82,11 @@ class StockMovementForm(forms.Form):
         movement_type = cleaned.get("movement_type")
         if movement_type == MovementType.TRANSFER and not cleaned.get("destination"):
             self.add_error("destination", _("A destination is required for a stock transfer."))
+        medicine = cleaned.get("medicine")
+        if (movement_type == MovementType.STOCK_IN and medicine
+                and medicine.needs_expiry_date and not cleaned.get("expiry_date")
+                and "expiry_date" not in self.errors):
+            self.add_error("expiry_date", _("Enter the expiry date printed on the pack."))
         # 0 only makes sense for Adjustment (a full write-off to a counted
         # total of zero). For the other three types, "move/receive/send 0
         # units" isn't a real action and is almost always a mis-click.

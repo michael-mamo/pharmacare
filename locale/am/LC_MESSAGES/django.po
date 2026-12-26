@@ -17,8 +17,8 @@ msgid "Branch"
 msgstr "ቅርንጫፍ"
 
 msgid ""
-"The branch this person works at. Administrators may leave this blank to work "
-"across every branch."
+"The branch this person works at. Administrators may leave this blank to work"
+" across every branch."
 msgstr "ይህ ሰው የሚሰራበት ቅርንጫፍ። አስተዳዳሪዎች በሁሉም ቅርንጫፎች ለመስራት ይህን ባዶ መተው ይችላሉ።"
 
 msgid "Password must contain at least one uppercase letter."
@@ -34,8 +34,8 @@ msgid "Password must contain at least one special character (e.g. !@#$%)."
 msgstr "የይለፍ ቃል ቢያንስ አንድ ልዩ ምልክት ሊይዝ ይገባል (ለምሳሌ፦ !@#$%)።"
 
 msgid ""
-"Your password must include an uppercase letter, a lowercase letter, a digit, "
-"and a special character."
+"Your password must include an uppercase letter, a lowercase letter, a digit,"
+" and a special character."
 msgstr "የይለፍ ቃልዎ ትልቅ ፊደል፣ ትንሽ ፊደል፣ ቁጥር እና ልዩ ምልክት ማካተት አለበት።"
 
 msgid "Created"
@@ -254,8 +254,8 @@ msgid "Opening Quantity"
 msgstr "የመክፈቻ ብዛት"
 
 msgid ""
-"Goes to the main branch. Prefer recording a purchase instead, so the cost is "
-"tracked properly."
+"Goes to the main branch. Prefer recording a purchase instead, so the cost is"
+" tracked properly."
 msgstr "ወደ ዋናው ቅርንጫፍ ይሄዳል። በምትኩ ግዢ መመዝገብ ይመረጣል፣ በዚህም ወጪው በአግባቡ ይከታተላል።"
 
 msgid "Expiry Date"
@@ -268,15 +268,15 @@ msgid "VAT (%)"
 msgstr "ተ.እ.ታ (%)"
 
 msgid ""
-"This is below the purchase price, so every sale would lose money. Change it, "
-"or confirm it is deliberate by entering it again."
+"This is below the purchase price, so every sale would lose money. Change it,"
+" or confirm it is deliberate by entering it again."
 msgstr ""
 "ይህ ከግዢ ዋጋው በታች ነው፣ ስለዚህ እያንዳንዱ ሽያጭ ኪሳራ ያመጣል። ይቀይሩት፣ ወይም ሆን ተብሎ መሆኑን ደግመው "
 "በማስገባት ያረጋግጡ።"
 
 msgid ""
-"Only fill this in from the EFDA register. Leave blank if you do not have the "
-"number — a wrong registration number is worse than none."
+"Only fill this in from the EFDA register. Leave blank if you do not have the"
+" number — a wrong registration number is worse than none."
 msgstr ""
 "ይህን የሚሞሉት ከEFDA መዝገብ ብቻ ነው። ቁጥሩ ከሌለዎት ባዶ ይተዉት — የተሳሳተ የምዝገባ ቁጥር ከምንም የከፋ ነው።"
 
@@ -529,8 +529,8 @@ msgstr "የካታሎግ ምርቶች"
 
 #, python-format
 msgid ""
-"\"%(name)s\" is already registered as %(code)s. Edit that product instead of "
-"registering it twice."
+"\"%(name)s\" is already registered as %(code)s. Edit that product instead of"
+" registering it twice."
 msgstr "«%(name)s» ቀድሞ %(code)s ሆኖ ተመዝግቧል። ሁለት ጊዜ ከመመዝገብ ይልቅ ያንን ምርት ያስተካክሉ።"
 
 #, python-format
@@ -552,18 +552,19 @@ msgstr ""
 msgid ""
 "A customer with this phone number already exists: \"%(name)s\". Open that "
 "record instead of creating a duplicate."
-msgstr "በዚህ ስልክ ቁጥር የተመዘገበ ደንበኛ አለ፦ «%(name)s»። ድግግሞሽ ከመፍጠር ይልቅ ያንን መዝገብ ይክፈቱ።"
+msgstr ""
+"በዚህ ስልክ ቁጥር የተመዘገበ ደንበኛ አለ፦ «%(name)s»። ድግግሞሽ ከመፍጠር ይልቅ ያንን መዝገብ ይክፈቱ።"
 
 msgid "Customer Name"
 msgstr "የደንበኛ ስም"
 
 msgid ""
-"Must be unique — the phone number is how a returning customer is identified, "
-"so duplicates would split their history and loyalty points across two "
+"Must be unique — the phone number is how a returning customer is identified,"
+" so duplicates would split their history and loyalty points across two "
 "records."
 msgstr ""
-"ልዩ መሆን አለበት — ተመላሽ ደንበኛ የሚለየው በስልክ ቁጥሩ ነው፤ ስለዚህ ድግግሞሽ ታሪካቸውንና የታማኝነት ነጥቦቻቸውን "
-"በሁለት መዝገቦች ይከፍላል።"
+"ልዩ መሆን አለበት — ተመላሽ ደንበኛ የሚለየው በስልክ ቁጥሩ ነው፤ ስለዚህ ድግግሞሽ ታሪካቸውንና የታማኝነት ነጥቦቻቸውን"
+" በሁለት መዝገቦች ይከፍላል።"
 
 msgid "Loyalty Points"
 msgstr "የታማኝነት ነጥቦች"
@@ -672,7 +673,8 @@ msgstr "የሽያጭ መስመር ወጪ ክፍፍሎች"
 msgid "Movement Type"
 msgstr "የእንቅስቃሴ አይነት"
 
-msgid "For Stock Adjustment, enter the new counted total — not the difference."
+msgid ""
+"For Stock Adjustment, enter the new counted total — not the difference."
 msgstr "ለክምችት ማስተካከያ፣ ይህ አዲስ የተቆጠረ መጠን ነው፣ ልዩነት አይደለም።"
 
 msgid "Destination"
@@ -724,7 +726,8 @@ msgid ""
 "For a Stock Transfer: the branch receiving the goods. Stock is removed here "
 "and added there in one operation, at the same cost."
 msgstr ""
-"ለክምችት ዝውውር፦ ዕቃዎቹን የሚቀበለው ቅርንጫፍ። ክምችቱ በአንድ ተግባር ከዚህ ተቀንሶ እዚያ ይጨመራል፣ በተመሳሳይ ወጪ።"
+"ለክምችት ዝውውር፦ ዕቃዎቹን የሚቀበለው ቅርንጫፍ። ክምችቱ በአንድ ተግባር ከዚህ ተቀንሶ እዚያ ይጨመራል፣ በተመሳሳይ "
+"ወጪ።"
 
 msgid "Required for Stock Transfer — the receiving branch or location."
 msgstr "ለክምችት ዝውውር ያስፈልጋል — የሚቀበለው ቅርንጫፍ ወይም ቦታ።"
@@ -896,7 +899,8 @@ msgid "Nothing has been counted yet, so there is nothing to post."
 msgstr "እስካሁን ምንም አልተቆጠረም፣ ስለዚህ የሚመዘገብ ምንም የለም።"
 
 #, python-format
-msgid "Stocktake %(ref)s: counted %(counted)s, expected %(expected)s. %(note)s"
+msgid ""
+"Stocktake %(ref)s: counted %(counted)s, expected %(expected)s. %(note)s"
 msgstr "የክምችት ቆጠራ %(ref)s፦ %(counted)s ተቆጥሯል፣ %(expected)s ይጠበቅ ነበር። %(note)s"
 
 msgid "Only a stocktake in progress can be cancelled."
@@ -996,17 +1000,18 @@ msgid "Barcode"
 msgstr "ባርኮድ"
 
 msgid ""
-"The standard catalogue record this stock item is registered against. Linking "
-"keeps naming consistent and makes group reporting possible. Leave blank only "
-"for something genuinely not in the catalogue."
+"The standard catalogue record this stock item is registered against. Linking"
+" keeps naming consistent and makes group reporting possible. Leave blank "
+"only for something genuinely not in the catalogue."
 msgstr ""
-"ይህ የክምችት እቃ የተመዘገበበት መደበኛ የካታሎግ መዝገብ። ማገናኘት ስያሜውን ወጥ ያደርጋል እና የቡድን ሪፖርት ማድረግ "
-"ያስችላል። በእውነት በካታሎጉ ውስጥ ለሌለ ነገር ብቻ ባዶ ይተዉት።"
+"ይህ የክምችት እቃ የተመዘገበበት መደበኛ የካታሎግ መዝገብ። ማገናኘት ስያሜውን ወጥ ያደርጋል እና የቡድን ሪፖርት ማድረግ"
+" ያስችላል። በእውነት በካታሎጉ ውስጥ ለሌለ ነገር ብቻ ባዶ ይተዉት።"
 
 msgid ""
 "Medicines, cosmetics, dressings, devices and supplements all live in this "
 "one catalogue."
-msgstr "መድሃኒቶች፣ የውበት ምርቶች፣ ማሰሪያዎች፣ መሳሪያዎች እና ተጨማሪዎች ሁሉም በዚህ አንድ ካታሎግ ውስጥ ይገኛሉ።"
+msgstr ""
+"መድሃኒቶች፣ የውበት ምርቶች፣ ማሰሪያዎች፣ መሳሪያዎች እና ተጨማሪዎች ሁሉም በዚህ አንድ ካታሎግ ውስጥ ይገኛሉ።"
 
 msgid "Product Name"
 msgstr "የምርት ስም"
@@ -1517,9 +1522,9 @@ msgid "Unit Price"
 msgstr "የአንድ ዋጋ"
 
 msgid ""
-"Actual weighted cost of the units dispensed, taken from the batches consumed "
-"(FEFO). Fixed at the time of sale, so a later purchase at a different price "
-"cannot change past profit."
+"Actual weighted cost of the units dispensed, taken from the batches consumed"
+" (FEFO). Fixed at the time of sale, so a later purchase at a different price"
+" cannot change past profit."
 msgstr ""
 "ከተጠቀሙት ጭነቶች (FEFO) የተወሰደ የተሰጡ ክፍሎች ትክክለኛ አማካይ ወጪ። በሽያጭ ጊዜ የተወሰነ፤ በዚህም በኋላ "
 "በተለየ ዋጋ የተደረገ ግዢ ያለፈውን ትርፍ አይቀይርም።"
@@ -1639,7 +1644,8 @@ msgstr "የመለያዎን ደህንነት ለመጠበቅ፣ ከመቀጠልዎ
 msgid ""
 "This password was issued by an administrator or is your first login. Choose "
 "a new one only you know."
-msgstr "ይህ የይለፍ ቃል በአስተዳዳሪ የተሰጠ ወይም የመጀመሪያ መግቢያዎ ነው። እርስዎ ብቻ የሚያውቁትን አዲስ ይምረጡ።"
+msgstr ""
+"ይህ የይለፍ ቃል በአስተዳዳሪ የተሰጠ ወይም የመጀመሪያ መግቢያዎ ነው። እርስዎ ብቻ የሚያውቁትን አዲስ ይምረጡ።"
 
 msgid "Update Password & Continue"
 msgstr "የይለፍ ቃል አዘምን እና ይቀጥሉ"
@@ -1655,8 +1661,8 @@ msgstr "መለያ ለጊዜው ተቆልፏል"
 
 msgid ""
 "This account or IP address has had too many failed sign-in attempts. For "
-"your security, sign-in has been temporarily disabled. Please try again in 30 "
-"minutes or contact your Administrator."
+"your security, sign-in has been temporarily disabled. Please try again in 30"
+" minutes or contact your Administrator."
 msgstr ""
 "ይህ መለያ ወይም አይፒ አድራሻ ብዙ ያልተሳኩ የመግቢያ ሙከራዎች አጋጥሞታል። ለደህንነትዎ ሲባል መግቢያ ለጊዜው "
 "ተሰናክሏል። እባክዎ ከ30 ደቂቃ በኋላ እንደገና ይሞክሩ ወይም አስተዳዳሪዎን ያነጋግሩ።"
@@ -2054,7 +2060,8 @@ msgid ""
 "Units arrive at the destination at the cost they left at, keeping both "
 "branches' profit figures accurate."
 msgstr ""
-"አሃዶቹ ወደ መድረሻው የሚደርሱት በወጡበት ወጪ ነው፤ በዚህም የሁለቱም ቅርንጫፎች የትርፍ አኃዞች ትክክለኛ ሆነው ይቆያሉ።"
+"አሃዶቹ ወደ መድረሻው የሚደርሱት በወጡበት ወጪ ነው፤ በዚህም የሁለቱም ቅርንጫፎች የትርፍ አኃዞች ትክክለኛ ሆነው "
+"ይቆያሉ።"
 
 msgid "Back to branch stock"
 msgstr "ወደ የቅርንጫፍ ክምችት ተመለስ"
@@ -2155,8 +2162,8 @@ msgstr[0] "ከምርቶችዎ %(c)s ከካታሎግ ጋር አልተገናኘም
 msgstr[1] "ከምርቶችዎ %(c)s ከካታሎግ ጋር አልተገናኙም።"
 
 msgid ""
-"Unlinked products still work normally, but they will not roll up in group or "
-"regulatory reporting. Link them by editing the product and choosing a "
+"Unlinked products still work normally, but they will not roll up in group or"
+" regulatory reporting. Link them by editing the product and choosing a "
 "catalogue record."
 msgstr ""
 "ያልተገናኙ ምርቶች በመደበኛ ሁኔታ ይሠራሉ፣ ግን በቡድን ወይም በቁጥጥር ሪፖርት ውስጥ አይካተቱም። ምርቱን በማስተካከል "
@@ -2484,8 +2491,8 @@ msgid ""
 "Use Stock In/Out for manual corrections, Adjustment after a physical count, "
 "or Transfer when stock leaves for another location."
 msgstr ""
-"ለእጅ ማስተካከያ ክምችት ግባ/ውጣ ይጠቀሙ፣ ከአካላዊ ቆጠራ በኋላ ማስተካከያ፣ ወይም ክምችት ወደ ሌላ ቦታ ሲሄድ ዝውውር "
-"ይጠቀሙ።"
+"ለእጅ ማስተካከያ ክምችት ግባ/ውጣ ይጠቀሙ፣ ከአካላዊ ቆጠራ በኋላ ማስተካከያ፣ ወይም ክምችት ወደ ሌላ ቦታ ሲሄድ ዝውውር"
+" ይጠቀሙ።"
 
 msgid "Record Movement"
 msgstr "እንቅስቃሴ መዝግብ"
@@ -2619,22 +2626,23 @@ msgid "How to read this"
 msgstr "ይህን እንዴት እንደሚያነቡ"
 
 msgid ""
-"Days of cover is what you have on hand divided by how fast it sells. Under 7 "
-"days is shown in red."
+"Days of cover is what you have on hand divided by how fast it sells. Under 7"
+" days is shown in red."
 msgstr "የሚሸፍኑ ቀናት በእጅ ያለው በሚሸጥበት ፍጥነት የተከፈለ ነው። ከ7 ቀናት በታች በቀይ ይታያል።"
 
 msgid ""
-"A dash means the product has had no sales in the window, so there is no rate "
-"to measure — the suggestion falls back to topping up to twice the reorder "
+"A dash means the product has had no sales in the window, so there is no rate"
+" to measure — the suggestion falls back to topping up to twice the reorder "
 "level."
 msgstr ""
-"ሰረዝ ማለት ምርቱ በዚህ ክፍለ ጊዜ ምንም ሽያጭ አልነበረውም፣ ስለዚህ የሚለካ መጣኔ የለም — ጥቆማው ወደ የዳግም ማዘዣ "
-"መጠኑ እጥፍ ወደ መሙላት ይመለሳል።"
+"ሰረዝ ማለት ምርቱ በዚህ ክፍለ ጊዜ ምንም ሽያጭ አልነበረውም፣ ስለዚህ የሚለካ መጣኔ የለም — ጥቆማው ወደ የዳግም ማዘዣ"
+" መጠኑ እጥፍ ወደ መሙላት ይመለሳል።"
 
 msgid ""
 "Record the order through Purchases when the goods arrive, so cost and batch "
 "tracking stay accurate."
-msgstr "ዕቃዎቹ ሲደርሱ ትዕዛዙን በግዢዎች በኩል ይመዝግቡ፤ በዚህም የወጪ እና የጭነት ክትትል ትክክለኛ ሆነው ይቆያሉ።"
+msgstr ""
+"ዕቃዎቹ ሲደርሱ ትዕዛዙን በግዢዎች በኩል ይመዝግቡ፤ በዚህም የወጪ እና የጭነት ክትትል ትክክለኛ ሆነው ይቆያሉ።"
 
 msgid "All products"
 msgstr "ሁሉም ምርቶች"
@@ -2649,8 +2657,8 @@ msgid "Count Sheet"
 msgstr "የቆጠራ ወረቀት"
 
 msgid ""
-"Post this stocktake? Counted differences will be applied to stock. Uncounted "
-"products are left untouched."
+"Post this stocktake? Counted differences will be applied to stock. Uncounted"
+" products are left untouched."
 msgstr ""
 "ይህን የክምችት ቆጠራ ይመዝገብ? የተቆጠሩ ልዩነቶች በክምችቱ ላይ ይተገበራሉ። ያልተቆጠሩ ምርቶች እንዳሉ ይቆያሉ።"
 
@@ -3067,8 +3075,8 @@ msgid "Scan or type, then press Enter"
 msgstr "ይቃኙ ወይም ይፃፉ፣ ከዚያ Enter ይጫኑ"
 
 msgid ""
-"An exact barcode match is added to the cart immediately. Otherwise pick from "
-"the results below."
+"An exact barcode match is added to the cart immediately. Otherwise pick from"
+" the results below."
 msgstr "ትክክለኛ የባርኮድ ተመሳሳይ ወዲያውኑ ወደ ጋሪው ይታከላል። ካልሆነ ከታች ካሉት ውጤቶች ይምረጡ።"
 
 msgid "Search Results"
@@ -3222,8 +3230,8 @@ msgid "Current engine"
 msgstr "ወቅታዊ ኢንጂን"
 
 msgid ""
-"Downloads the SQLite database file — a complete, directly restorable backup. "
-"Store it somewhere secure: it contains all pharmacy data."
+"Downloads the SQLite database file — a complete, directly restorable backup."
+" Store it somewhere secure: it contains all pharmacy data."
 msgstr ""
 "የSQLite ዳታቤዝ ፋይሉን ያወርዳል — ሙሉ እና በቀጥታ የሚመለስ ቅጂ። ደህንነቱ በተጠበቀ ቦታ ያስቀምጡት፦ ሁሉንም "
 "የፋርማሲ መረጃ ይዟል።"
@@ -3280,3 +3288,114 @@ msgstr "ስም፣ የግንኙነት ሰው ወይም ስልክ"
 
 msgid "No suppliers found."
 msgstr "ምንም አቅራቢዎች አልተገኙም።"
+
+msgid "Medicine (from the catalogue)"
+msgstr "መድኃኒት (ከካታሎግ)"
+
+msgid ""
+"Search by generic name. The product name, generic name and category come "
+"from the catalogue."
+msgstr "በጄነሪክ ስም ይፈልጉ። የምርት ስም፣ ጄነሪክ ስም እና ምድብ ከካታሎጉ ይመጣሉ።"
+
+msgid ""
+"The number under the black bars on the pack. Click here and scan it, or type"
+" it. Leave blank if the pack has none."
+msgstr ""
+"በማሸጊያው ላይ ከጥቁር መስመሮች በታች ያለው ቁጥር። እዚህ ጠቅ አድርገው ይቃኙት ወይም ይተይቡት። ከሌለው ባዶ ይተዉት።"
+
+msgid "Not a medicine (cosmetic, dressing, device): type the name myself"
+msgstr "መድኃኒት አይደለም (መዋቢያ፣ ፋሻ፣ መሣሪያ)፦ ስሙን ራሴ እተይባለሁ"
+
+msgid "The strength printed on the pack, e.g. 500mg."
+msgstr "በማሸጊያው ላይ የታተመው ጥንካሬ፣ ለምሳሌ 500mg።"
+
+msgid ""
+"Pick the medicine from the catalogue. If it is not there, ask the platform "
+"administrator to add it."
+msgstr "መድኃኒቱን ከካታሎጉ ይምረጡ። ከሌለ የመድረኩ አስተዳዳሪ እንዲጨምረው ይጠይቁ።"
+
+msgid ""
+"This catalogue entry covers several strengths. Choose the one on the pack."
+msgstr "ይህ የካታሎግ መዝገብ ብዙ ጥንካሬዎችን ይዟል። በማሸጊያው ላይ ያለውን ይምረጡ።"
+
+msgid "Enter the product name."
+msgstr "የምርቱን ስም ያስገቡ።"
+
+msgid "Choose a category."
+msgstr "ምድብ ይምረጡ።"
+
+#, python-format
+msgid "Keep: %(name)s"
+msgstr "እንዳለ ይቆይ፦ %(name)s"
+
+msgid "Standard category"
+msgstr "መደበኛ ምድብ"
+
+msgid "Standard Categories"
+msgstr "መደበኛ ምድቦች"
+
+msgid "The one category list every pharmacy uses when registering products."
+msgstr "ሁሉም ፋርማሲዎች ምርት ሲመዘግቡ የሚጠቀሙበት አንድ የምድብ ዝርዝር።"
+
+msgid "Catalogue entries"
+msgstr "የካታሎግ መዝገቦች"
+
+msgid "Not in the standard list"
+msgstr "በመደበኛ ዝርዝር ውስጥ የለም"
+
+msgid "Move to standard"
+msgstr "ወደ መደበኛ ውሰድ"
+
+msgid "Move to a standard category"
+msgstr "ወደ መደበኛ ምድብ ውሰድ"
+
+msgid "Move products"
+msgstr "ምርቶችን ውሰድ"
+
+msgid ""
+"The standard categories your products are filed under. A category appears "
+"here the first time you use it."
+msgstr "ምርቶችዎ የተመደቡባቸው መደበኛ ምድቦች። ምድብ ለመጀመሪያ ጊዜ ሲጠቀሙበት እዚህ ይታያል።"
+
+#, python-format
+msgid ""
+"All %(count)s products in this category will move to the one you choose, and"
+" this category will be removed."
+msgstr "በዚህ ምድብ ያሉ %(count)s ምርቶች ሁሉ ወደ መረጡት ምድብ ይዛወራሉ፤ ይህ ምድብም ይወገዳል።"
+
+#, python-format
+msgid "%(count)s product(s) moved from %(old)s to %(new)s."
+msgstr "%(count)s ምርት(ቶች) ከ%(old)s ወደ %(new)s ተዛውረዋል።"
+
+msgid "A new name applies to every pharmacy using this category."
+msgstr "አዲሱ ስም ይህን ምድብ በሚጠቀሙ ፋርማሲዎች ሁሉ ላይ ይሠራል።"
+
+msgid "This category already exists."
+msgstr "ይህ ምድብ አስቀድሞ አለ።"
+
+msgid "Lower numbers are listed first."
+msgstr "ትናንሽ ቁጥሮች መጀመሪያ ይዘረዘራሉ።"
+
+msgid "Category added."
+msgstr "ምድብ ተጨምሯል።"
+
+msgid "Category deleted."
+msgstr "ምድብ ተሰርዟል።"
+
+msgid "Category updated for every pharmacy."
+msgstr "ምድቡ ለሁሉም ፋርማሲዎች ተዘምኗል።"
+
+msgid ""
+"This category is still in use. Move its products to another category first."
+msgstr "ይህ ምድብ አሁንም በጥቅም ላይ ነው። መጀመሪያ ምርቶቹን ወደ ሌላ ምድብ ያዛውሩ።"
+
+msgid "Catalogue entry updated."
+msgstr "የካታሎግ መዝገብ ተዘምኗል።"
+
+msgid "Edit Catalogue Entry"
+msgstr "የካታሎግ መዝገብ አርትዕ"
+
+msgid ""
+"Changes to the name, strength or category also update this medicine at every"
+" pharmacy that stocks it."
+msgstr "በስም፣ በጥንካሬ ወይም በምድብ ላይ የሚደረጉ ለውጦች ይህን መድኃኒት በሚይዙ ፋርማሲዎች ሁሉ ይዘምናሉ።"

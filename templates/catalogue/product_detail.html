@@ -16,11 +16,8 @@
     <a href="{% url 'medicine:medicine_detail' registered.pk %}" class="btn btn-brand">
       <i class="fa-solid fa-box me-2"></i>{% trans "Open your stock item" %}
     </a>
-    {% elif can_manage %}
-    <a href="{% url 'catalogue:register' product.pk %}" class="btn btn-brand">
-      <i class="fa-solid fa-plus me-2"></i>{% trans "Register This Product" %}
-    </a>
     {% endif %}
+    <a href="{% url 'catalogue:product_update' product.pk %}" class="btn btn-outline-brand"><i class="fa-solid fa-pen me-2"></i>{% trans "Edit" %}</a>
   </div>
 </div>
 

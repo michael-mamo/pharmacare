@@ -28,6 +28,7 @@ from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 
 
 class LedgerSource(models.TextChoices):
@@ -92,6 +93,8 @@ class StockLedger(models.Model):
     created_at = models.DateTimeField(
         default=timezone.now, db_index=True, verbose_name=_("Date")
     )
+
+    objects = scoped_through("medicine__organization")
 
     class Meta:
         verbose_name = _("Stock Ledger Entry")
@@ -165,6 +168,8 @@ class StockTake(models.Model):
     )
     started_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Started"))
     posted_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Posted"))
+
+    objects = scoped_through("branch__organization")
 
     class Meta:
         verbose_name = _("Stocktake")
@@ -243,6 +248,8 @@ class StockTakeLine(models.Model):
     )
     note = models.CharField(max_length=200, blank=True, verbose_name=_("Note"))
     counted_at = models.DateTimeField(null=True, blank=True)
+
+    objects = scoped_through("stocktake__branch__organization")
 
     class Meta:
         verbose_name = _("Stocktake Line")

@@ -14,8 +14,11 @@
         <a class="nav-link {% if request.resolver_match.namespace == 'organizations' %}active{% endif %}" href="{% url 'organizations:list' %}">
             <i class="fa-solid fa-building"></i> {% trans "Pharmacies" %}
         </a>
-        <a class="nav-link {% if request.resolver_match.namespace == 'catalogue' %}active{% endif %}" href="{% url 'catalogue:product_list' %}">
+        <a class="nav-link {% if request.resolver_match.namespace == 'catalogue' and 'category' not in request.resolver_match.url_name %}active{% endif %}" href="{% url 'catalogue:product_list' %}">
             <i class="fa-solid fa-book-medical"></i> {% trans "Standard Catalogue" %}
+        </a>
+        <a class="nav-link {% if request.resolver_match.namespace == 'catalogue' and 'category' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'catalogue:category_list' %}">
+            <i class="fa-solid fa-tags"></i> {% trans "Standard Categories" %}
         </a>
         {% endif %}
 
@@ -30,7 +33,7 @@
 <a class="nav-link {% if request.resolver_match.namespace == 'medicine' and 'category' not in request.resolver_match.url_name %}active{% endif %}" href="{% url 'medicine:medicine_list' %}">
             <i class="fa-solid fa-pills"></i> {% trans "Medicines" %}
         </a>
-        <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'medicine:category_list' %}">
+        <a class="nav-link {% if request.resolver_match.namespace == 'medicine' and 'category' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'medicine:category_list' %}">
             <i class="fa-solid fa-tags"></i> {% trans "Categories" %}
         </a>
         {% if user.can_view_suppliers %}

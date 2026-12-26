@@ -29,6 +29,7 @@ from datetime import timedelta
 from django.views.generic import ListView, TemplateView
 
 from apps.accounts.permissions import RoleRequiredMixin
+from apps.branches.context import BranchRequiredMixin, branch_scope
 from apps.medicine.models import Medicine
 
 from .forms import StockMovementForm
@@ -75,7 +76,9 @@ class InventoryOverviewView(RoleRequiredMixin, ListView):
         context["out_of_stock_count"] = medicines.filter(quantity=0).count()
         context["expired_count"] = medicines.filter(expiry_date__lt=timezone.localdate()).count()
         context["total_stock_units"] = sum(medicines.values_list("quantity", flat=True))
-        context["recent_movements"] = StockMovement.objects.select_related("medicine", "performed_by")[:8]
+        context["recent_movements"] = branch_scope(
+            StockMovement.objects.select_related("medicine", "performed_by"), self.request
+        )[:8]
         context["can_manage"] = self.request.user.can_manage_stock_movements()
         context["can_view_cost"] = self.request.user.can_view_cost_price()
         context["stock_filter"] = self.request.GET.get("stock", "")
@@ -90,7 +93,9 @@ class StockMovementListView(RoleRequiredMixin, ListView):
     allowed_roles = REPORT_ROLES
 
     def get_queryset(self):
-        qs = StockMovement.objects.select_related("medicine", "performed_by")
+        qs = branch_scope(
+            StockMovement.objects.select_related("medicine", "performed_by"), self.request
+        )
         movement_type = self.request.GET.get("type")
         query = self.request.GET.get("q")
         if movement_type:
@@ -179,7 +184,10 @@ class BatchListView(RoleRequiredMixin, ListView):
     def get_queryset(self):
         from .batches import StockBatch
 
-        qs = StockBatch.objects.select_related("medicine", "purchase_item__purchase")
+        qs = branch_scope(
+            StockBatch.objects.select_related("medicine", "purchase_item__purchase"),
+            self.request,
+        )
         query = self.request.GET.get("q")
         show = self.request.GET.get("show", "available")
         if query:
@@ -197,7 +205,7 @@ class BatchListView(RoleRequiredMixin, ListView):
         return context
 
 
-class StockMovementCreateView(RoleRequiredMixin, TemplateView):
+class StockMovementCreateView(RoleRequiredMixin, BranchRequiredMixin, TemplateView):
     """Manual GET/POST handling instead of Django's generic FormView: the
     actual state change goes through apps.inventory.services.apply_stock_movement
     (which validates business rules like "can't remove more than is in
@@ -217,6 +225,11 @@ class StockMovementCreateView(RoleRequiredMixin, TemplateView):
                     medicine_id=form.cleaned_data["medicine"].pk,
                     movement_type=form.cleaned_data["movement_type"],
                     quantity=form.cleaned_data["quantity"],
+                    # The branch the person is working in. Omitting it made
+                    # every movement fall back to the main branch.
+                    branch=request.branch,
+                    expiry_date=form.cleaned_data["expiry_date"],
+                    batch_number=form.cleaned_data["batch_number"],
                     destination=form.cleaned_data["destination"],
                     reason=form.cleaned_data["reason"],
                     user=request.user,
@@ -247,8 +260,6 @@ class StockLedgerView(RoleRequiredMixin, ListView):
     allowed_roles = REPORT_ROLES
 
     def get_queryset(self):
-        from apps.branches.context import branch_scope
-
         from .stocktake import StockLedger
 
         qs = StockLedger.objects.select_related(
@@ -285,8 +296,6 @@ class StockTakeListView(RoleRequiredMixin, ListView):
     allowed_roles = MANAGE_ROLES
 
     def get_queryset(self):
-        from apps.branches.context import branch_scope
-
         from .stocktake import StockTake
 
         qs = StockTake.objects.select_related("branch", "started_by", "posted_by")
@@ -341,7 +350,9 @@ class StockTakeDetailView(RoleRequiredMixin, DetailView):
     def get_queryset(self):
         from .stocktake import StockTake
 
-        return StockTake.objects.select_related("branch", "started_by", "posted_by")
+        return branch_scope(
+            StockTake.objects.select_related("branch", "started_by", "posted_by"), self.request
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -372,7 +383,7 @@ class StockTakeSaveCountsView(RoleRequiredMixin, View):
     def post(self, request, pk):
         from .stocktake import StockTake
 
-        stocktake = get_object_or_404(StockTake, pk=pk)
+        stocktake = get_object_or_404(branch_scope(StockTake.objects.all(), request), pk=pk)
         if not stocktake.is_editable:
             messages.error(request, _("This stocktake is closed."))
             return redirect("inventory:stocktake_detail", pk=pk)
@@ -417,7 +428,7 @@ class StockTakePostView(RoleRequiredMixin, View):
         from .stocktake import StockTake
         from .stocktake_services import post_stocktake
 
-        stocktake = get_object_or_404(StockTake, pk=pk)
+        stocktake = get_object_or_404(branch_scope(StockTake.objects.all(), request), pk=pk)
         try:
             result = post_stocktake(stocktake=stocktake, user=request.user)
         except ValidationError as e:
@@ -439,7 +450,7 @@ class StockTakeCancelView(RoleRequiredMixin, View):
         from .stocktake import StockTake
         from .stocktake_services import cancel_stocktake
 
-        stocktake = get_object_or_404(StockTake, pk=pk)
+        stocktake = get_object_or_404(branch_scope(StockTake.objects.all(), request), pk=pk)
         try:
             cancel_stocktake(stocktake=stocktake, user=request.user)
         except ValidationError as e:

@@ -4,38 +4,39 @@
 # would never appear on the page. (The `{% crispy form %}` *tag* honours
 # the layout, but emits its own <form> element, which would nest inside
 # the <form> our templates already provide.) Keep buttons in templates.
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Column, Layout, Row
 from django import forms
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from .models import Category, Medicine
+from apps.catalogue.categories import pharmacy_category, standard_for
+from apps.catalogue.models import CatalogueCategory, CatalogueProduct
+from apps.organizations.formfields import TenantScopedFormMixin
+
+from .models import Medicine, ProductType
 
 
-class CategoryForm(forms.ModelForm):
-    class Meta:
-        model = Category
-        fields = ["name", "description"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+class MoveCategoryForm(forms.Form):
+    """Files a pharmacy's old, self-made category under a standard one."""
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.setdefault("class", "form-control")
-        self.helper = FormHelper()
-        self.helper.layout = Layout(
-            "name", "description",
-        )
+    target = forms.ModelChoiceField(
+        queryset=CatalogueCategory.objects.all(), label=_("Standard category"),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
 
 
-class MedicineForm(forms.ModelForm):
+class MedicineForm(TenantScopedFormMixin, forms.ModelForm):
+    # Chosen from the shared standard list; clean() turns the choice into this
+    # pharmacy's own Category row.
+    category = forms.ModelChoiceField(
+        queryset=CatalogueCategory.objects.all(), required=False, label=_("Category"),
+    )
+
     class Meta:
         model = Medicine
         fields = [
             "catalogue_product",
             "product_type",
-            "name", "generic_name", "brand", "category", "supplier",
+            "name", "generic_name", "strength", "brand", "category", "supplier",
             "barcode", "batch_number", "manufacturing_date", "expiry_date",
             "purchase_price", "selling_price", "tax_percent", "discount_percent",
             "quantity", "reorder_level", "unit",
@@ -58,40 +59,35 @@ class MedicineForm(forms.ModelForm):
         if user and not user.can_view_cost_price():
             del self.fields["purchase_price"]
 
-        # Only offer catalogue entries this pharmacy hasn't already
-        # registered (plus whichever one this item is already linked to,
-        # when editing) — Medicine.clean() rejects a duplicate anyway, but
-        # there's no reason to let someone pick a taken entry in the first
-        # place. Required, in effect, for product_type=MEDICINE; enforced
-        # in Medicine.clean() rather than here so it holds everywhere
-        # (Django admin, imports, this form) and not just in this view.
-        from apps.catalogue.models import CatalogueProduct
-
-        self.fields["catalogue_product"].queryset = (
-            CatalogueProduct.objects.filter(is_active=True)
-            .filter(Q(medicines__isnull=True) | Q(pk=self.instance.catalogue_product_id))
-            .distinct()
-            .order_by("generic_name", "strength")
-        )
+        # Every active entry, including ones already stocked: a pharmacy may
+        # hold several strengths or brands of one entry. Medicine.clean()
+        # rejects a true duplicate.
+        self.fields["catalogue_product"].queryset = CatalogueProduct.objects.filter(
+            Q(is_active=True) | Q(pk=self.instance.catalogue_product_id)
+        ).order_by("generic_name", "strength")
+        self.fields["catalogue_product"].label = _("Medicine (from the catalogue)")
         self.fields["catalogue_product"].help_text = _(
-            "Strongly recommended for Medicine — search and pick the standard entry "
-            "this stock item is, so it matches the same medicine at every pharmacy in "
-            "reporting. If it genuinely isn't listed, you can leave this blank and "
-            "type the name yourself below — it will just be flagged as Not "
-            "Standardised. Once linked, the name and generic name below are locked "
-            "to whatever the catalogue entry says."
+            "Search by generic name. The product name, generic name and category "
+            "come from the catalogue."
         )
-        # Name/generic name are only genuinely optional at the form level
-        # when a catalogue link is going to supply them — Medicine.clean()
-        # fills them in from the catalogue record before its own "required"
-        # check runs. But that's a model-level check, which happens *after*
-        # the form's own per-field validation; if these stayed required
-        # here, submitting with a catalogue link and a blank Name would
-        # never even reach the model layer to get filled in. The form's
-        # own clean() below re-imposes "required" for the case that
-        # genuinely still needs it: no catalogue link at all.
+        self.fields["barcode"].help_text = _(
+            "The number under the black bars on the pack. Click here and scan it, "
+            "or type it. Leave blank if the pack has none."
+        )
+        # Supplied by the catalogue when an entry is picked; clean() asks for
+        # it otherwise.
         self.fields["name"].required = False
-        self.fields["generic_name"].required = False
+
+        # model_to_dict put the pharmacy's own category id here, which means
+        # nothing in the standard list.
+        self.initial.pop("category", None)
+        if self.instance.category_id:
+            standard = standard_for(self.instance.category)
+            if standard:
+                self.initial["category"] = standard.pk
+            else:
+                self.fields["category"].empty_label = _("Keep: %(name)s") % {
+                    "name": self.instance.category.name}
 
         for name, field in self.fields.items():
             if name in ("is_active", "requires_prescription"):
@@ -101,41 +97,39 @@ class MedicineForm(forms.ModelForm):
             else:
                 field.widget.attrs.setdefault("class", "form-control")
 
-        price_row = (
-            Row(
-                Column("purchase_price", css_class="col-md-4") if "purchase_price" in self.fields else Column(css_class="col-md-4"),
-                Column("selling_price", css_class="col-md-4"),
-                Column("tax_percent", css_class="col-md-2"),
-                Column("discount_percent", css_class="col-md-2"),
-            )
-        )
-
-        self.helper = FormHelper()
-        self.helper.layout = Layout(
-            Row(Column("catalogue_product", css_class="col-md-12")),
-            Row(Column("product_type", css_class="col-md-6"),
-                Column("name", css_class="col-md-6")),
-            Row(Column("generic_name", css_class="col-md-6"),
-                Column("brand", css_class="col-md-6")),
-            Row(Column("barcode", css_class="col-md-6"),
-                Column("batch_number", css_class="col-md-6")),
-            Row(Column("category", css_class="col-md-6"), Column("supplier", css_class="col-md-6")),
-            Row(Column("manufacturing_date", css_class="col-md-6"),
-                Column("expiry_date", css_class="col-md-6")),
-            price_row,
-            Row(Column("quantity", css_class="col-md-4"),
-                Column("reorder_level", css_class="col-md-4"),
-                Column("unit", css_class="col-md-4")),
-            "description", "image", "requires_prescription", "is_active",
-        )
-
     def clean(self):
         cleaned = super().clean()
-        # The one case Name still has to be typed by hand: nothing is
-        # linked to fill it in. (product_type == MEDICINE with no link is
-        # already rejected by Medicine.clean() with its own message; this
-        # covers every non-medicine type, where a catalogue link is never
-        # offered in the first place.)
-        if not cleaned.get("catalogue_product") and not cleaned.get("name"):
-            self.add_error("name", _("Required unless a catalogue entry is linked above."))
+        product = cleaned.get("catalogue_product")
+        if product:
+            self._take_from_catalogue(product, cleaned)
+        elif "catalogue_product" not in self.errors:
+            cleaned["strength"] = ""
+            # A medicine typed in before linking was required may stay as it is.
+            was_unlinked = self.instance.pk and not self.instance.is_standardized
+            if cleaned.get("product_type") == ProductType.MEDICINE and not was_unlinked:
+                self.add_error("catalogue_product", _(
+                    "Pick the medicine from the catalogue. If it is not there, ask "
+                    "the platform administrator to add it."))
+            elif not cleaned.get("name"):
+                self.add_error("name", _("Enter the product name."))
+
+        standard = (product.category if product else None) or cleaned.get("category")
+        if standard is None and self.instance.category_id:
+            cleaned["category"] = self.instance.category
+        elif standard is None:
+            self.add_error("category", _("Choose a category."))
+        elif self.errors:
+            cleaned.pop("category", None)  # don't create a row for a rejected form
+        else:
+            cleaned["category"] = pharmacy_category(standard)
         return cleaned
+
+    def _take_from_catalogue(self, product, cleaned):
+        """Name, generic name and brand are filled in by the model."""
+        cleaned["product_type"] = product.product_type
+        self.errors.pop("product_type", None)
+        if product.requires_prescription:
+            cleaned["requires_prescription"] = True
+        if product.has_several_strengths and not cleaned.get("strength"):
+            self.add_error("strength", _(
+                "This catalogue entry covers several strengths. Choose the one on the pack."))

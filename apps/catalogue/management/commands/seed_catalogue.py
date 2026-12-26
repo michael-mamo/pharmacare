@@ -750,7 +750,8 @@ class Command(BaseCommand):
 
         categories = {}
         for name, code, order in CATEGORIES:
-            obj, _created = CatalogueCategory.objects.update_or_create(
+            # Never overwrites: platform staff may have renamed or reordered it.
+            obj, _created = CatalogueCategory.objects.get_or_create(
                 code=code, defaults={"name": name, "sort_order": order}
             )
             categories[code] = obj

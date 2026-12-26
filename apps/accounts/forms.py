@@ -142,6 +142,11 @@ class StaffUserUpdateForm(UserChangeForm):
             Field("is_active_employee"),
         )
 
+    def save(self, commit=True):
+        # Ticking the box again restores access; clearing it removes access.
+        self.instance.is_active = self.cleaned_data["is_active_employee"]
+        return super().save(commit=commit)
+
 
 class StyledPasswordResetForm(PasswordResetForm):
     email = forms.EmailField(

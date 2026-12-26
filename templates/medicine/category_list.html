@@ -6,11 +6,8 @@
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
         <h4 class="brand-font mb-0">{% trans "Categories" %}</h4>
-        <p class="text-muted mb-0">{% trans "Group medicines for easier browsing and stock reporting." %}</p>
+        <p class="text-muted mb-0">{% trans "The standard categories your products are filed under. A category appears here the first time you use it." %}</p>
     </div>
-    {% if can_manage %}
-    <a href="{% url 'medicine:category_create' %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>{% trans "Add Category" %}</a>
-    {% endif %}
 </div>
 
 <div class="panel mb-3">
@@ -39,13 +36,17 @@
             <tbody>
                 {% for category in categories %}
                 <tr>
-                    <td class="fw-semibold">{{ category.name }}</td>
+                    <td class="fw-semibold">{{ category.name }}
+                        {% if not category.is_standard %}<span class="badge bg-warning-subtle text-warning-emphasis">{% trans "Not in the standard list" %}</span>{% endif %}
+                    </td>
                     <td class="text-muted">{{ category.description|default:"—"|truncatechars:80 }}</td>
                     <td><span class="badge bg-light text-dark border">{{ category.medicine_count }}</span></td>
                     {% if can_manage %}
                     <td class="text-end">
-                        <a href="{% url 'medicine:category_update' category.pk %}" class="btn btn-sm btn-light" title="{% trans 'Edit' %}"><i class="fa-solid fa-pen"></i></a>
+                        {% if not category.is_standard %}
+                        <a href="{% url 'medicine:category_move' category.pk %}" class="btn btn-sm btn-light">{% trans "Move to standard" %}</a>
                         <a href="{% url 'medicine:category_delete' category.pk %}" class="btn btn-sm btn-light text-danger" title="{% trans 'Delete' %}"><i class="fa-solid fa-trash"></i></a>
+                        {% endif %}
                     </td>
                     {% endif %}
                 </tr>

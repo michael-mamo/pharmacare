@@ -168,7 +168,7 @@ open, but which fields it can see and which buttons actually work:
 | Medicines — View | ✅ | ✅ | ✅ (no cost price) | ✅ (no cost price) |
 | Medicines — Add / Edit / Delete | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | Categories — View | ✅ | ✅ | ✅ | ✅ |
-| Categories — Add / Edit / Delete | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| Categories — Move an old category to a standard one | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | Suppliers — View | ✅ | ✅ | ✅ | ❌ 403 (no need to see business/vendor data) |
 | Suppliers — Add / Edit / Delete | ✅ | ✅ | ❌ 403 | — |
 | Customers — View / Add / Edit | ✅ | ✅ | ✅ | ✅ |
@@ -752,17 +752,23 @@ of origin, EFDA registration number, GTIN barcode, essential-medicine and
 cold-chain flags.
 
 It deliberately holds **no prices and no stock** — those are commercial and
-per-pharmacy, and stay on `Medicine`. A `Medicine` gains an optional
-`catalogue_product` link, so something genuinely not in the catalogue can
-still be added unlinked (it just won't roll up in group reporting, and the
-catalogue page counts how many such products you have).
+per-pharmacy, and stay on `Medicine`. New products of type Medicine must be
+linked through `catalogue_product`; other types may be typed in. Medicines typed
+in before v27 stay editable and are flagged Not Standardised until linked.
+
+### Standard categories (v27)
+
+`CatalogueCategory` is the one category list, managed by platform staff.
+`medicine.Category` is a pharmacy's own row for a standard category, created on
+first use and matched by name; `apps/catalogue/categories.py` keeps renames,
+merges and edited entries in step across pharmacies.
 
 ### Registering keeps the standard intact
 
 `register_product` copies identity across and **the legal class decides the
 prescription flag, not the person registering** — so a prescription-only
 medicine cannot be registered as over-the-counter. It also refuses to
-register the same catalogue record twice, naming the existing product code
+register the same entry, strength and brand twice, naming the existing product code
 instead, since duplication is exactly what the catalogue prevents. Expiry is
 required for consumables and optional for devices, consistent with the
 product-type rules.
@@ -793,10 +799,7 @@ corrupt the standardisation the catalogue exists to provide.
 
 ### Access
 
-| | Administrator | Store Manager | Pharmacist | Cashier |
-|---|:---:|:---:|:---:|:---:|
-| Browse catalogue | ✅ | ✅ | ✅ | ✅ |
-| Register a product / add an entry | ✅ | ✅ | ❌ 403 | ❌ 403 |
+The catalogue and the category list are managed by platform staff only. Pharmacies use it through **Add Medicine**.
 
 ## Full inventory management
 

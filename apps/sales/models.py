@@ -23,6 +23,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 from apps.organizations.models import OrganizationOwnedModel
 
 from apps.accounts.models import User
@@ -184,6 +185,8 @@ class SaleItem(models.Model):
                     "batches consumed (FEFO). Fixed at the time of sale, so a "
                     "later purchase at a different price cannot change past profit."),
     )
+
+    objects = scoped_through("sale__organization")
 
     class Meta:
         verbose_name = _("Sale Item")

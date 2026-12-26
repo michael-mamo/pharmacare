@@ -14,20 +14,22 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.db import transaction
+from django.db.models import Count
 from django.http import HttpResponse, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from django.utils.translation import gettext as _
 
 from apps.accounts.permissions import PlatformStaffRequiredMixin
 
-from .forms import CatalogueProductForm, RegisterProductForm
+from .categories import refresh_medicines, rename_everywhere
+from .forms import CatalogueCategoryForm, CatalogueProductForm
 from .models import CatalogueCategory, CatalogueProduct, DosageForm, ScheduleClass
-from .services import catalogue_coverage, register_product
+from .services import catalogue_coverage
 
 
 class SeedCatalogueTriggerView(LoginRequiredMixin, View):
@@ -116,50 +118,6 @@ class CatalogueDetailView(PlatformStaffRequiredMixin, DetailView):
         return context
 
 
-class RegisterProductView(PlatformStaffRequiredMixin, View):
-    """Turns a catalogue record into a stock item.
-
-    Platform-only, like the rest of this module. A pharmacy adds a
-    catalogue-linked medicine through the ordinary Add Medicine form's
-    catalogue picker instead — see MedicineForm.
-    """
-
-    def get(self, request, pk):
-        product = get_object_or_404(CatalogueProduct, pk=pk, is_active=True)
-        form = RegisterProductForm(catalogue_product=product)
-        return render(request, "catalogue/register.html",
-                      {"product": product, "form": form})
-
-    def post(self, request, pk):
-        product = get_object_or_404(CatalogueProduct, pk=pk, is_active=True)
-        form = RegisterProductForm(request.POST, catalogue_product=product)
-        if form.is_valid():
-            try:
-                medicine = register_product(
-                    catalogue_product=product,
-                    category=form.cleaned_data["category"],
-                    supplier=form.cleaned_data.get("supplier"),
-                    purchase_price=form.cleaned_data["purchase_price"],
-                    selling_price=form.cleaned_data["selling_price"],
-                    quantity=form.cleaned_data["quantity"],
-                    reorder_level=form.cleaned_data["reorder_level"],
-                    expiry_date=form.cleaned_data.get("expiry_date"),
-                    batch_number=form.cleaned_data.get("batch_number", ""),
-                    tax_percent=form.cleaned_data.get("tax_percent"),
-                    user=request.user,
-                )
-            except ValidationError as e:
-                for message in e.messages:
-                    form.add_error(None, message)
-            else:
-                messages.success(request, _(
-                    "%(name)s registered as %(code)s, linked to the standard catalogue."
-                ) % {"name": medicine.name, "code": medicine.code})
-                return redirect("medicine:medicine_detail", pk=medicine.pk)
-        return render(request, "catalogue/register.html",
-                      {"product": product, "form": form})
-
-
 class CatalogueProductCreateView(PlatformStaffRequiredMixin, CreateView):
     """Adds a product the catalogue does not have.
 
@@ -183,4 +141,75 @@ class CatalogueProductCreateView(PlatformStaffRequiredMixin, CreateView):
             "Added to the catalogue as a local entry. If this product is on the "
             "EFDA register, add its registration number so it can be verified."
         ))
+        return super().form_valid(form)
+
+
+class CatalogueProductUpdateView(PlatformStaffRequiredMixin, UpdateView):
+    """Corrects an entry. Every pharmacy's linked medicine follows."""
+
+    model = CatalogueProduct
+    form_class = CatalogueProductForm
+    template_name = "catalogue/product_form.html"
+
+    @transaction.atomic
+    def form_valid(self, form):
+        old_strength = form.initial["strength"]
+        response = super().form_valid(form)
+        refresh_medicines(self.object, old_strength)
+        messages.success(self.request, _("Catalogue entry updated."))
+        return response
+
+
+class CategoryListView(PlatformStaffRequiredMixin, ListView):
+    """The standard category list every pharmacy chooses from."""
+
+    template_name = "catalogue/category_list.html"
+    context_object_name = "categories"
+
+    def get_queryset(self):
+        return CatalogueCategory.objects.annotate(product_count=Count("products"))
+
+
+class CategoryCreateView(PlatformStaffRequiredMixin, CreateView):
+    model = CatalogueCategory
+    form_class = CatalogueCategoryForm
+    template_name = "catalogue/category_form.html"
+    success_url = reverse_lazy("catalogue:category_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, _("Category added."))
+        return super().form_valid(form)
+
+
+class CategoryUpdateView(PlatformStaffRequiredMixin, UpdateView):
+    model = CatalogueCategory
+    form_class = CatalogueCategoryForm
+    template_name = "catalogue/category_form.html"
+    success_url = reverse_lazy("catalogue:category_list")
+
+    @transaction.atomic
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if form.initial["name"] != self.object.name:
+            rename_everywhere(form.initial["name"], self.object.name)
+        messages.success(self.request, _("Category updated for every pharmacy."))
+        return response
+
+
+class CategoryDeleteView(PlatformStaffRequiredMixin, DeleteView):
+    model = CatalogueCategory
+    template_name = "catalogue/category_confirm_delete.html"
+    success_url = reverse_lazy("catalogue:category_list")
+
+    def form_valid(self, form):
+        from apps.medicine.models import Category, Medicine
+
+        name = self.object.name
+        if (self.object.products.exists()
+                or Medicine.all_objects.filter(category__name__iexact=name).exists()):
+            messages.error(self.request, _(
+                "This category is still in use. Move its products to another category first."))
+            return redirect(self.success_url)
+        Category.all_objects.filter(name__iexact=name).delete()
+        messages.success(self.request, _("Category deleted."))
         return super().form_valid(form)

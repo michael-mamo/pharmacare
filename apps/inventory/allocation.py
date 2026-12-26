@@ -16,7 +16,7 @@ import logging
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -74,6 +74,58 @@ def _adjust_branch_stock(branch, medicine, delta, *, source=None, reference="",
         before=before, after=row.quantity, source=source, reference=reference,
         unit_cost=unit_cost, note=note, user=user,
     )
+    sync_headline_expiry(medicine)
+
+
+def sync_headline_expiry(medicine):
+    """Points the product's expiry date and batch number at the
+    soonest-expiring batch still in stock.
+
+    Alerts, expiry reports and the product page read these two fields. Each
+    delivery has its own date, so once the old batch is sold or written off
+    the product must stop being reported as expired.
+    """
+    from apps.branches.models import BranchStock
+    from apps.medicine.models import Medicine
+
+    current = Medicine.objects.filter(pk=medicine.pk).first()
+    if current is None:
+        return
+    # Stock recorded before batch tracking takes its date from the product, so
+    # give it a batch before that date can change.
+    for row in BranchStock.objects.filter(
+        medicine=current, quantity__gt=0
+    ).select_related("branch"):
+        ensure_opening_batch(current, branch=row.branch)
+    soonest = (
+        StockBatch.objects.filter(
+            medicine=current, quantity_remaining__gt=0, expiry_date__isnull=False
+        ).order_by("expiry_date", "received_at", "pk").first()
+    )
+    if soonest is None:
+        return
+    values = {"expiry_date": soonest.expiry_date, "batch_number": soonest.batch_number}
+    if any(getattr(current, key) != value for key, value in values.items()):
+        Medicine.objects.filter(pk=current.pk).update(**values)
+    for key, value in values.items():
+        setattr(medicine, key, value)
+
+
+def sellable_quantity(medicine, branch, on_hand):
+    """How many of `on_hand` units at `branch` are in date.
+
+    Units with no batch yet are judged by the product's own expiry date.
+    """
+    today = timezone.localdate()
+    covered = expired = 0
+    for batch in available_batches(medicine, branch=branch):
+        covered += batch.quantity_remaining
+        if batch.is_expired:
+            expired += batch.quantity_remaining
+    uncovered = max(on_hand - covered, 0)
+    if uncovered and medicine.expiry_date and medicine.expiry_date < today:
+        expired += uncovered
+    return max(on_hand - expired, 0)
 
 
 def _write_ledger(*, branch, medicine, delta, before, after, source=None,
@@ -160,7 +212,11 @@ def available_batches(medicine, branch=None, exclude_expired=False):
     if branch is not None:
         qs = qs.filter(branch=branch)
     if exclude_expired:
-        qs = qs.filter(expiry_date__gte=timezone.localdate())
+        # No expiry date means "does not expire" (a knee brace, a BP monitor),
+        # so those batches are always sellable.
+        qs = qs.filter(
+            Q(expiry_date__gte=timezone.localdate()) | Q(expiry_date__isnull=True)
+        )
     return qs.order_by("expiry_date", "received_at", "pk")
 
 

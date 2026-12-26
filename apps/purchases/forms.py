@@ -1,12 +1,16 @@
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Layout, Row, Submit
 from django import forms
+
+from apps.organizations.formfields import TenantScopedFormMixin
 from django.forms import inlineformset_factory
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .models import PurchaseInvoice, PurchaseItem
 
 
-class PurchaseInvoiceForm(forms.ModelForm):
+class PurchaseInvoiceForm(TenantScopedFormMixin, forms.ModelForm):
     class Meta:
         model = PurchaseInvoice
         fields = ["supplier", "purchase_date", "notes"]
@@ -31,10 +35,11 @@ class PurchaseInvoiceForm(forms.ModelForm):
         )
 
 
-class PurchaseItemForm(forms.ModelForm):
+class PurchaseItemForm(TenantScopedFormMixin, forms.ModelForm):
     class Meta:
         model = PurchaseItem
-        fields = ["medicine", "quantity", "purchase_price", "new_selling_price",
+        fields = ["medicine", "quantity", "batch_number", "expiry_date",
+                  "purchase_price", "new_selling_price",
                   "discount_percent", "vat_percent"]
         widgets = {
             "medicine": forms.Select(attrs={"class": "form-select"}),
@@ -43,9 +48,24 @@ class PurchaseItemForm(forms.ModelForm):
             "new_selling_price": forms.NumberInput(
                 attrs={"class": "form-control", "step": "0.01",
                        "placeholder": "optional"}),
+            "batch_number": forms.TextInput(attrs={"class": "form-control"}),
+            "expiry_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
             "discount_percent": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
             "vat_percent": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
         }
+
+    def clean(self):
+        """Every delivery states its own expiry date. Copying the product's
+        old date onto new goods made fresh stock unsellable — or, the other
+        way round, would have let expired stock pass as fresh."""
+        cleaned = super().clean()
+        medicine, expiry = cleaned.get("medicine"), cleaned.get("expiry_date")
+        if expiry and expiry < timezone.localdate():
+            self.add_error("expiry_date", _("This delivery has already expired."))
+        elif medicine and medicine.needs_expiry_date and not expiry \
+                and "expiry_date" not in self.errors:
+            self.add_error("expiry_date", _("Enter the expiry date printed on the pack."))
+        return cleaned
 
     def has_changed(self):
         """An unused extra row (no medicine picked) must be treated as

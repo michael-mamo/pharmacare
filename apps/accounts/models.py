@@ -164,6 +164,12 @@ class User(AbstractUser):
         platform scope, so inferring one would silently demote them to an
         ordinary pharmacy user.
         """
+        # Deactivating an employee must actually lock them out. Django only
+        # checks `is_active`, at login and on every request, so keep it in step.
+        if not self.is_active_employee and self.is_active:
+            self.is_active = False
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "is_active"}
         is_new = self._state.adding
         if self.organization_id is None and self.role != Role.SYSTEM_ADMIN:
             from apps.organizations.models import OrganizationOwnedModel

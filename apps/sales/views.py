@@ -94,7 +94,13 @@ def medicine_lookup(request):
         ).distinct()
     else:
         medicines = medicines.filter(quantity__gt=0)
-    medicines = medicines[:15]
+    medicines = list(medicines[:15])
+
+    from apps.inventory.allocation import sellable_quantity
+
+    # In-date units only: a product can hold an expired batch and a fresh one
+    # at the same time, and only the fresh one may be sold.
+    sellable = {m.pk: sellable_quantity(m, branch, _branch_qty(m, branch)) for m in medicines}
 
     results = [
         {
@@ -106,8 +112,8 @@ def medicine_lookup(request):
             "selling_price": str(m.selling_price),
             "tax_percent": str(m.tax_percent),
             "discount_percent": str(m.discount_percent),
-            "quantity_available": _branch_qty(m, branch),
-            "is_expired": m.is_expired,
+            "quantity_available": sellable[m.pk],
+            "is_expired": sellable[m.pk] == 0,
             "product_type": m.get_product_type_display(),
             "requires_prescription": m.requires_prescription,
         }

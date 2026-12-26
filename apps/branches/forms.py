@@ -6,6 +6,8 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Role, User
 
+from apps.organizations.models import get_current_organization
+
 from .models import Branch, BranchStock
 
 
@@ -25,7 +27,9 @@ class BranchForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Only Store Managers and Administrators can sensibly run a branch.
+        # Staff accounts are not tenant-scoped by a manager, so filter here.
         self.fields["manager"].queryset = User.objects.filter(
+            organization=get_current_organization(),
             is_active=True, role__in=[Role.STORE_MANAGER, Role.ADMINISTRATOR]
         ).order_by("first_name", "username")
         self.fields["manager"].required = False

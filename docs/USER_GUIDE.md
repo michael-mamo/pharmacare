@@ -86,7 +86,7 @@ A tick means you can do it; a dash means the page will refuse you.
 | Sales history & reprint receipts | ✅ | ✅ | ✅ | ✅ |
 | Void a sale | ✅ | – | – | – |
 | View medicines | ✅ | ✅ | ✅ | ✅ |
-| Add / edit / delete medicines & categories | ✅ | ✅ | – | – |
+| Add / edit / delete medicines | ✅ | ✅ | – | – |
 | See **cost prices** | ✅ | ✅ | – | – |
 | View suppliers | ✅ | ✅ | ✅ | – |
 | Add / edit suppliers | ✅ | ✅ | – | – |
@@ -102,8 +102,7 @@ A tick means you can do it; a dash means the page will refuse you.
 | Reports — **purchases and profit** | ✅ | ✅ | – | – |
 | Export reports (PDF / Excel / CSV) | ✅ | ✅ | – | – |
 | Notifications | ✅ | ✅ | ✅ | ✅ |
-| Browse standard catalogue | ✅ | ✅ | ✅ | ✅ |
-| Register / add catalogue entries | ✅ | ✅ | – | – |
+| Standard catalogue & standard categories | platform administrator only | | | |
 | Branch stock page | ✅ | ✅ | ✅ | – |
 | Transfer stock between branches | ✅ | ✅ | – | – |
 | Manage branches | ✅ | – | – | – |
@@ -257,6 +256,8 @@ Your focus is **stock and purchasing**. You don't operate the till.
 3. For each line:
    - **Medicine** — type to search.
    - **Quantity** received.
+   - **Batch Number** and **Expiry Date** — from the pack **in this delivery**.
+     Expiry is required unless the product does not expire.
    - **Purchase Price** — the unit cost **for this delivery**.
    - **New Selling Price** — *optional*. Fill this in **only if this
      delivery changes what you charge customers.* Leave blank to keep the
@@ -299,14 +300,13 @@ expired or damaged.
 
 **Medicines** → **Add Medicine** / edit.
 
-> **Medicines must link to the standard catalogue.** If Product Type is
-> Medicine, this form requires a catalogue entry — pick one, or use
-> **Standard Catalogue → Register** instead (§9). Once linked, Name and
-> Generic Name are taken from the catalogue and can't be edited here; that's
-> what keeps "Paracetamol" from becoming three unrelated products across the
-> system. Non-medicine types (Cosmetic, Medical Supply, Supplement, Baby &
-> Mother Care, Medical Device, Other) have no such requirement and are typed
-> in freely, exactly as below.
+> **Pick the medicine from the catalogue.** Product Name, Generic Name and
+> Category are filled in from the entry and cannot be typed. If the entry lists
+> several strengths, choose the one on the pack. If a medicine is missing, ask
+> the platform administrator to add it.
+>
+> For anything that is not a medicine (cosmetics, dressings, devices), tick
+> **Not a medicine** and type the name.
 
 Notable fields:
 
@@ -315,10 +315,16 @@ Notable fields:
   you'd want to reorder, not to zero.
 - **Purchase Price** here is the *current headline* cost. Actual costing
   comes from batches, so this field is a reference figure.
-- **Barcode** — if the product has one, enter it so the till can scan it.
+- **Barcode** — the number under the black bars on the manufacturer's pack.
+  Click the field and scan the pack, or type the number; the till can then add
+  the product to a sale by scanning. Leave it blank if the pack has none: the
+  shelf label prints a barcode of the Medicine Code instead.
 
-**Categories** and **Suppliers** work the same way. A category can't be
-deleted while medicines are still assigned to it; move them first.
+**Categories** group products for browsing, stocktakes and reports, e.g.
+Antibiotics or Cardiovascular. They come from one standard list managed by the
+platform administrator, and a medicine's category comes with its catalogue
+entry. A category you made up earlier is marked **Not in the standard list**;
+use **Move to standard** to refile its products in one step.
 
 ### Shelf labels
 
@@ -529,7 +535,7 @@ There is no "in transit" state — record a transfer when the goods actually mov
 
 ## 9. The standard catalogue
 
-Menu → **Standard Catalogue**.
+Menu → **Standard Catalogue** (platform administrator).
 
 Without it, four people typing names produce "Paracetamol 500mg", "paracetamol
 500 mg", "PCM 500" and "Panadol 500mg" — four unrelated products no report can
@@ -540,15 +546,15 @@ identity for the same medicine.
 ATC code, therapeutic category, legal class, and cold-chain and
 essential-medicine flags.
 
-**You provide** your own category, purchase and selling prices, opening
+**You provide** the strength you stock (when the entry lists several), purchase and selling prices, opening
 quantity, reorder level, expiry date and batch number.
 
 Two rules the system enforces:
 
 - The **legal class sets the prescription warning**, not the person registering
   — a prescription-only medicine cannot be registered as over the counter.
-- The **same catalogue product cannot be registered twice**; you are told which
-  product code already exists.
+- The **same entry, strength and brand cannot be registered twice**; you are
+  told which product code already exists.
 
 > **About the bundled data.** The entries shipped with the system are a starter
 > set of common medicines, marked as such, and registration numbers are left
@@ -559,15 +565,15 @@ Two rules the system enforces:
 The catalogue page shows how many of your products are **not standardised** —
 those still work, but will not roll up in group or regulatory reporting.
 
-> **This has been relaxed since the note above was first written.** Linking
-> a medicine to the catalogue is no longer required, only strongly
-> recommended — a pharmacy can legitimately stock genuine medicines that
-> simply aren't on the ~600-item essential-medicines list. Adding one
-> without a link still works; it's flagged with a **Not Standardised**
-> badge on the medicine list and detail page as a reminder to link it
-> later if it turns out to exist. Browsing the catalogue itself is a
-> platform-staff-only screen now, not something any pharmacy account
-> reaches directly — the badge on your own medicines is how you'd notice.
+Medicines typed in before linking was required keep working and carry a **Not
+Standardised** badge. Edit one and pick its catalogue entry to link it.
+
+### Managing the catalogue and categories (platform administrator)
+
+- **Standard Catalogue** — add a missing medicine, or edit an entry. A changed
+  name, strength or category updates that medicine at every pharmacy.
+- **Standard Categories** — add, rename, reorder or delete. A rename reaches
+  every pharmacy; a category still in use cannot be deleted.
 
 ## 10. Stocktakes, the ledger and reorder planning
 
@@ -677,7 +683,7 @@ delete: their name stays attached to the sales and stock movements they made.
 | Cost columns missing from a report | Your role isn't cleared for cost data | Expected; ask a Store Manager or Administrator |
 | A product is missing from the till search | Your branch may hold none of it, even if another branch does | Ask a Store Manager to transfer stock in |
 | Figures look wrong after switching branch | You may be reading another branch's numbers | Check the branch name in the top bar |
-| "Already registered as MED-000xx" | That catalogue product is already in your stock | Edit the existing product instead |
+| "Already registered as MED-000xx" | That entry, strength and brand is already in your stock | Edit the existing product instead |
 | Stocktake posted but a product was unchanged | Its count box was left empty, so it was skipped | Expected. Count it and run another stocktake |
 | Stock and ledger disagree | Should never happen — the ledger is written on every change | Report it to your Administrator; it is a real finding |
 

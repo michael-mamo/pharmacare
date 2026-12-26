@@ -49,7 +49,9 @@
         {% trans "Current engine" %}: <code>{{ db_engine }}</code>
       </p>
 
-      {% if is_sqlite %}
+      {% if not user.is_platform_staff %}
+      <p class="text-muted small mb-0">{% trans "Backups cover every pharmacy on the platform, so they are taken by the platform administrator." %}</p>
+      {% elif is_sqlite %}
       <p class="text-muted small">
         {% trans "Downloads the SQLite database file — a complete, directly restorable backup. Store it somewhere secure: it contains all pharmacy data." %}
       </p>

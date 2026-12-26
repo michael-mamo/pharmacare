@@ -203,7 +203,7 @@ menu hides behind ☰ and tables scroll sideways.</div>
       and report.</span></li>
   <li><strong>Create real staff accounts</strong><span>One per person — never a shared login, or
       the audit log becomes worthless.</span></li>
-  <li><strong>Set up categories and suppliers</strong><span>Or have your Store Manager do it.</span></li>
+  <li><strong>Set up suppliers</strong><span>Or have your Store Manager do it.</span></li>
   <li><strong>Load the catalogue</strong><span>Bring opening stock in through
       <em>Record Purchase</em> where you can, so costs are accurate from day one.</span></li>
   <li><strong>Schedule the notification refresh</strong><span>See the Notifications section.</span></li>
@@ -428,18 +428,12 @@ classes, ATC codes) is shared reference data across every pharmacy on the platfo
 pharmacy's own data. Letting each pharmacy's Administrator browse or edit it directly meant
 one company's sloppy addition could quietly affect every other company's reports. It's now
 managed by platform staff only.</p>
-<p style="margin:0">This doesn't block your staff from adding stock — Store Managers still search and
-link new medicines against the catalogue from <strong>Add Medicine</strong>, exactly as before,
-and it's still strongly recommended: it's what keeps the same medicine reading the same way
-across every pharmacy in reporting. It's no longer <em>required</em>, though — a genuine medicine
-that isn't on the catalogue can still be added, typed in by hand, and is simply flagged
-<strong>Not Standardised</strong> on the medicine list so it stays easy to reconcile later.
-What's gone is the separate "browse the catalogue" screen and the ability to add a new catalogue
-entry yourselves; if staff can't find something and it should really be standard, escalate it to
-platform administration to add.</p>
+<p style="margin:0">Store Managers pick each new medicine from the catalogue in <strong>Add
+Medicine</strong>, and its name, generic name and category come with it. If a medicine is missing, ask
+platform administration to add it. The category list is managed in the same place.</p>
 </div>
 <div class="note">If you also happen to be the platform administrator for this installation,
-that's a separate account and a separate part of the system (Pharmacies + Standard Catalogue,
+that's a separate account and a separate part of the system (Pharmacies, Standard Catalogue and Standard Categories,
 only visible when signed in as platform staff) — not something reachable from this pharmacy's
 own Administrator login.</div>
 
@@ -656,8 +650,8 @@ profit on sales already made.</div>
  <tr><th>Task</th><th>Where</th><th>Watch out for</th></tr>
  <tr><td>Sell at the till</td><td>Point of Sale</td><td>Rx items prompt for confirmation</td></tr>
  <tr><td>Record a delivery</td><td>Purchases → Record Purchase</td><td>Cannot be edited after saving</td></tr>
- <tr><td>Add a product</td><td>Medicines → Add Medicine</td><td>Medicines must link to the
-     Standard Catalogue first — non-medicine types don't need one</td></tr>
+ <tr><td>Add a product</td><td>Medicines → Add Medicine</td><td>Medicines are picked
+     from the catalogue; other products can be typed in</td></tr>
  <tr><td>Correct a stock count</td><td>Inventory → Record Stock Movement</td>
      <td>Stock Adjustment takes the <strong>counted total</strong>, not the difference</td></tr>
  <tr><td>Write off expired stock</td><td>Stock Out</td><td>Put the reason in</td></tr>

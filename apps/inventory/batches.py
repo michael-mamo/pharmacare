@@ -29,6 +29,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 
 
 class StockBatch(models.Model):
@@ -75,6 +76,8 @@ class StockBatch(models.Model):
         help_text=_("PURCHASE, OPENING (pre-existing stock), ADJUSTMENT or RETURN."),
     )
     note = models.CharField(max_length=200, blank=True, verbose_name=_("Note"))
+
+    objects = scoped_through("medicine__organization")
 
     class Meta:
         verbose_name = _("Stock Batch")
@@ -130,6 +133,8 @@ class SaleItemCost(models.Model):
         max_digits=10, decimal_places=2, verbose_name=_("Unit Cost"),
         help_text=_("Copied from the batch so the record survives batch deletion."),
     )
+
+    objects = scoped_through("sale_item__sale__organization")
 
     class Meta:
         verbose_name = _("Sale Line Cost Allocation")

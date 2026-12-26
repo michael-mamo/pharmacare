@@ -21,6 +21,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from apps.organizations.models import scoped_through
 from apps.organizations.models import OrganizationOwnedModel
 
 from apps.accounts.models import User
@@ -104,9 +105,19 @@ class PurchaseItem(models.Model):
                     "new price here — it updates the medicine's current price. "
                     "Sales already made keep the price they were sold at."),
     )
+    batch_number = models.CharField(
+        max_length=60, blank=True, default="", db_default="", verbose_name=_("Batch Number"),
+        help_text=_("As printed on the pack."),
+    )
+    expiry_date = models.DateField(
+        null=True, blank=True, verbose_name=_("Expiry Date"),
+        help_text=_("Of this delivery. Leave blank only for items that do not expire."),
+    )
     # Snapshot so historical invoices remain accurate even if quantity is
     # later reversed by a delete — see PurchaseItem.delete().
     stock_applied = models.BooleanField(default=False, editable=False)
+
+    objects = scoped_through("purchase__organization")
 
     class Meta:
         verbose_name = _("Purchase Item")
@@ -150,8 +161,8 @@ class PurchaseItem(models.Model):
                 medicine=medicine,
                 quantity=self.quantity,
                 unit_cost=self.purchase_price,
-                expiry_date=medicine.expiry_date,
-                batch_number=medicine.batch_number or "",
+                expiry_date=self.expiry_date,
+                batch_number=self.batch_number,
                 purchase_item=self,
                 source="PURCHASE",
                 selling_price=self.new_selling_price or medicine.selling_price,

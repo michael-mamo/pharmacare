@@ -17,8 +17,17 @@ class AuditLogListView(AdministratorRequiredMixin, ListView):
     context_object_name = "entries"
     paginate_by = 50
 
+    def entries(self):
+        """This pharmacy's entries only. Platform staff see everything until
+        they switch into a pharmacy."""
+        qs = AuditLog.objects.all()
+        organization = getattr(self.request, "organization", None)
+        if organization is not None:
+            return qs.filter(organization=organization)
+        return qs if self.request.user.is_platform_staff() else qs.none()
+
     def get_queryset(self):
-        qs = AuditLog.objects.select_related("user")
+        qs = self.entries().select_related("user")
         action = self.request.GET.get("action")
         model_name = self.request.GET.get("model")
         query = self.request.GET.get("q")
@@ -34,7 +43,7 @@ class AuditLogListView(AdministratorRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context["actions"] = AuditAction.choices
         context["model_names"] = (
-            AuditLog.objects.exclude(model_name="")
+            self.entries().exclude(model_name="")
             .values_list("model_name", flat=True)
             .distinct()
             .order_by("model_name")

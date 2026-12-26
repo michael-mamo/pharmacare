@@ -7,19 +7,27 @@ Access differs by role and by action, not just by page:
   - Cost price: hidden from the list/detail templates for Pharmacist and
     Cashier (see User.can_view_cost_price); Selling price is always shown.
   - Create/Edit/Delete: Administrator and Store Manager only.
-Category follows the same manage/view split.
+Categories come from the standard list platform staff manage.
 """
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.utils.translation import gettext as _
+from django.views.generic import (
+    CreateView, DeleteView, DetailView, FormView, ListView, UpdateView, View,
+)
+from django.views.generic.detail import SingleObjectMixin
 
 from apps.accounts.permissions import RoleRequiredMixin
+from apps.catalogue.categories import merge_category, pharmacy_category
+from apps.catalogue.models import CatalogueCategory, CatalogueProduct
 
 from .barcodes import generate_barcode_svg, generate_qr_data_uri
-from .forms import CategoryForm, MedicineForm
+from .forms import MedicineForm, MoveCategoryForm
 from .models import Category, Medicine, ProductType
 
 MANAGE_ROLES = ["STORE_MANAGER"]  # Administrator always passes via RoleRequiredMixin
@@ -29,13 +37,18 @@ MANAGE_ROLES = ["STORE_MANAGER"]  # Administrator always passes via RoleRequired
 # Category
 # ---------------------------------------------------------------------------
 class CategoryListView(LoginRequiredMixin, ListView):
+    """The categories this pharmacy uses. The standard list itself is managed
+    by platform staff (apps.catalogue.views); a pharmacy can only tidy away
+    categories it made up before the list was standardised."""
+
     model = Category
     template_name = "medicine/category_list.html"
     context_object_name = "categories"
     paginate_by = 20
 
     def get_queryset(self):
-        qs = Category.objects.all()
+        qs = Category.objects.annotate(is_standard=Exists(
+            CatalogueCategory.objects.filter(name__iexact=OuterRef("name"))))
         query = self.request.GET.get("q")
         if query:
             qs = qs.filter(name__icontains=query)
@@ -47,27 +60,27 @@ class CategoryListView(LoginRequiredMixin, ListView):
         return context
 
 
-class CategoryCreateView(RoleRequiredMixin, CreateView):
+class CategoryMoveView(RoleRequiredMixin, SingleObjectMixin, FormView):
+    """Moves every product in an old category to a standard one."""
+
     model = Category
-    form_class = CategoryForm
-    template_name = "medicine/category_form.html"
+    form_class = MoveCategoryForm
+    template_name = "medicine/category_move.html"
     success_url = reverse_lazy("medicine:category_list")
     allowed_roles = MANAGE_ROLES
 
-    def form_valid(self, form):
-        messages.success(self.request, "Category created successfully.")
-        return super().form_valid(form)
-
-
-class CategoryUpdateView(RoleRequiredMixin, UpdateView):
-    model = Category
-    form_class = CategoryForm
-    template_name = "medicine/category_form.html"
-    success_url = reverse_lazy("medicine:category_list")
-    allowed_roles = MANAGE_ROLES
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            self.object = self.get_object()
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
-        messages.success(self.request, "Category updated successfully.")
+        old_name = self.object.name
+        target = pharmacy_category(form.cleaned_data["target"])
+        moved = merge_category(self.object, target)
+        messages.success(self.request, _(
+            "%(count)s product(s) moved from %(old)s to %(new)s."
+        ) % {"count": moved, "old": old_name, "new": target.name})
         return super().form_valid(form)
 
 
@@ -152,25 +165,43 @@ class MedicineFormMixin:
         return kwargs
 
 
+class CatalogueInfoView(RoleRequiredMixin, View):
+    """What the Add Medicine form shows when a catalogue entry is picked."""
+
+    allowed_roles = MANAGE_ROLES
+
+    def get(self, request, pk):
+        product = get_object_or_404(CatalogueProduct.objects.select_related("category"), pk=pk)
+        return JsonResponse({
+            "generic_name": product.generic_name,
+            "brand": product.brand_name,
+            "category": product.category.name if product.category else "",
+            "strengths": product.strength_options,
+            "several_strengths": product.has_several_strengths,
+            "unit": product.default_unit,
+            "barcode": product.barcode,
+            "requires_prescription": product.requires_prescription,
+        })
+
+
 class MedicineCreateView(RoleRequiredMixin, MedicineFormMixin, CreateView):
     model = Medicine
     form_class = MedicineForm
     template_name = "medicine/medicine_form.html"
     allowed_roles = MANAGE_ROLES
 
+    def get_initial(self):
+        """`?catalogue=<id>` opens the form with that entry already picked."""
+        entry = self.request.GET.get("catalogue", "")
+        return {"catalogue_product": entry} if entry.isdigit() else {}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            prefilled=self.request.method == "GET" and "catalogue" in self.request.GET, **kwargs)
+
     def form_valid(self, form):
-        response = super().form_valid(form)
-        if not self.object.is_standardized:
-            messages.warning(self.request, (
-                f'"{self.object.name}" was added without a standard catalogue link. '
-                "It's saved and usable, but flagged as Not Standardised — its "
-                "identity won't roll up with the same medicine at other pharmacies "
-                "in group reporting. Edit it later to link a catalogue entry if "
-                "one turns out to exist."
-            ))
-        else:
-            messages.success(self.request, "Medicine added successfully.")
-        return response
+        messages.success(self.request, "Medicine added successfully.")
+        return super().form_valid(form)
 
 
 class MedicineUpdateView(RoleRequiredMixin, MedicineFormMixin, UpdateView):

@@ -385,31 +385,20 @@ costing, always bring goods in through <strong>Record Purchase</strong>.</div>
 
 <h2 id="ownproducts">Managing your own products, categories and suppliers</h2>
 <h3>Adding a product</h3>
-<div class="warn"><strong>Link medicines to the standard catalogue whenever you can — it's strongly
-recommended, not required.</strong> If Product Type is <em>Medicine</em>, the <strong>Catalogue
-Product</strong> field near the top of this form is where you search it out — by generic name,
-brand or ATC code. Once picked, the Name and Generic Name below are taken from the catalogue and
-can't be typed over — that's deliberate, it's what stops "Paracetamol", "paracetamol 500mg" and
-"PCM 500" becoming three unrelated products, and lets group reporting add the same medicine
-together across pharmacies. If the catalogue genuinely doesn't have what you need, you can leave
-it blank and type the name yourself — the form still saves it, just flagged with a
-<strong>Not Standardised</strong> badge on the list and detail page as a reminder to link it
-later if it turns out to exist. Every <strong>other</strong> product type — Cosmetic, Medical
-Supply, Supplement, Baby &amp; Mother Care, Medical Device, Other — was never subject to this at
-all; a perfume, a bandage or a blood-pressure monitor is typed in below exactly as before.</div>
+<div class="warn"><strong>Pick every medicine from the catalogue.</strong> Product Name, Generic
+Name and Category are filled in from the entry and can't be typed. If a medicine is missing, ask the
+platform administrator to add it. For anything that is not a medicine — a cosmetic, a dressing, a
+device — tick <strong>Not a medicine</strong> and type the name.</div>
 <div class="card"><ol class="steps">
   <li><strong>Menu → Medicines → Add Medicine</strong><span>The same form covers every product
       type, not just medicines.</span></li>
-  <li><strong>Set the Product Type first</strong><span>It decides whether a catalogue link is
-      required and whether an expiry date is required — see below.</span></li>
-  <li><strong>Medicine only: pick the Catalogue Product</strong><span>Search by generic name,
-      brand or ATC code. Only entries you haven't already registered are offered.</span></li>
-  <li><strong>Name, generic name, brand</strong><span>For a non-medicine type, use the name staff
-      will actually search for — consistency matters more than perfection. For a medicine, these
-      are filled in for you from the catalogue link.</span></li>
-  <li><strong>Category and Supplier</strong><span>Both are searchable dropdowns — start typing.</span></li>
-  <li><strong>Barcode</strong><span>If the pack has one, enter it. This is what makes scanning at
-      the till work.</span></li>
+  <li><strong>Pick the medicine</strong><span>Search by generic name. The box below shows the name
+      and category that will be saved.</span></li>
+  <li><strong>Strength and brand</strong><span>If the entry lists several strengths, choose the one on
+      the pack. Add the brand if you stock more than one.</span></li>
+  <li><strong>Supplier</strong><span>A searchable dropdown — start typing.</span></li>
+  <li><strong>Barcode</strong><span>The number under the black bars on the pack. Click the field and
+      scan it, or type it. This is what makes scanning at the till work.</span></li>
   <li><strong>Batch number, manufacturing and expiry dates</strong><span>Expiry is required for
       anything consumable.</span></li>
   <li><strong>Prices</strong><span><em>Purchase Price</em> is the current headline cost (a reference
@@ -428,10 +417,9 @@ all; a perfume, a bandage or a blood-pressure monitor is typed in below exactly 
 product; its sales history stays intact. Deleting is blocked anyway once a product has been sold.</div>
 
 <h3>Categories</h3>
-<div class="card"><p style="margin:0">Menu → <strong>Medicines</strong> →
-<strong>Categories</strong>. Keep them broad enough to be useful — a category with one product in it
-helps nobody. A category cannot be deleted while products are still assigned to it; move them
-first.</p></div>
+<div class="card"><p style="margin:0">Menu → <strong>Categories</strong>. Categories come from one
+standard list managed by the platform administrator. One you made up earlier is marked <strong>Not in
+the standard list</strong>: use <strong>Move to standard</strong> to refile its products.</p></div>
 
 <h3>Suppliers</h3>
 <div class="card"><p style="margin:0">Menu → <strong>Suppliers</strong>. Record the contact person

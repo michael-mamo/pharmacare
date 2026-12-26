@@ -15,34 +15,18 @@ from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
 
-from apps.catalogue.models import CatalogueProduct
+from apps.catalogue.categories import pharmacy_category
+from apps.catalogue.models import CatalogueCategory, CatalogueProduct
 from apps.customers.models import Customer
-from apps.medicine.models import Category, Medicine, ProductType, Unit
+from apps.medicine.models import Medicine, ProductType, Unit
 from apps.suppliers.models import Supplier
 
 
 class Command(BaseCommand):
-    help = "Seed sample categories, suppliers, customers, and medicines (run seed_catalogue first)."
+    help = "Seed sample suppliers, customers, and medicines (run seed_catalogue first)."
 
     def handle(self, *args, **options):
         today = date.today()
-
-        categories = {}
-        for name, desc in [
-            ("Analgesics", "Pain relief medication"),
-            ("Antibiotics", "Bacterial infection treatment"),
-            ("Antihistamines", "Allergy relief medication"),
-            ("Vitamins & Supplements", "Nutritional support products"),
-            ("Cough & Cold", "Respiratory symptom relief"),
-            ("Cosmetics & Skin Care", "Creams, lotions and personal care"),
-            ("Dressings & First Aid", "Bandages, gauze, plasters, antiseptics"),
-            ("Supports & Devices", "Braces, supports and monitoring devices"),
-            ("Baby & Mother Care", "Baby and maternal products"),
-        ]:
-            cat, created = Category.objects.get_or_create(name=name, defaults={"description": desc})
-            categories[name] = cat
-            if created:
-                self.stdout.write(self.style.SUCCESS(f"Category: {name}"))
 
         suppliers = {}
         for name, contact, phone, email in [
@@ -72,31 +56,31 @@ class Command(BaseCommand):
         # devices, and they flow through POS/batches/reports identically.
         sample_medicines = [
             dict(name="Nivea Moisturising Cream 200ml", generic_name="", brand="Nivea",
-                 category="Cosmetics & Skin Care", supplier="Nile Health Imports",
+                 category="Personal Care", supplier="Nile Health Imports",
                  purchase_price="120.00", selling_price="185.00", quantity=30, reorder_level=8,
                  unit=Unit.JAR, expiry_offset_days=730, product_type=ProductType.COSMETIC),
             dict(name="Elastic Bandage 7.5cm", generic_name="", brand="MediWrap",
-                 category="Dressings & First Aid", supplier="EthioMed Suppliers",
+                 category="Dressings & Consumables", supplier="EthioMed Suppliers",
                  purchase_price="35.00", selling_price="60.00", quantity=60, reorder_level=15,
                  unit=Unit.ROLL, expiry_offset_days=1095, product_type=ProductType.MEDICAL_SUPPLY),
             dict(name="Sterile Gauze Pads 10x10cm (pack of 10)", generic_name="", brand="MediWrap",
-                 category="Dressings & First Aid", supplier="EthioMed Suppliers",
+                 category="Dressings & Consumables", supplier="EthioMed Suppliers",
                  purchase_price="45.00", selling_price="75.00", quantity=40, reorder_level=10,
                  unit=Unit.PACK, expiry_offset_days=900, product_type=ProductType.MEDICAL_SUPPLY),
             dict(name="Knee Support Brace (Medium)", generic_name="", brand="OrthoFlex",
-                 category="Supports & Devices", supplier="Nile Health Imports",
+                 category="Devices & Diagnostics", supplier="Nile Health Imports",
                  purchase_price="380.00", selling_price="595.00", quantity=12, reorder_level=3,
                  unit=Unit.PIECE, expiry_offset_days=None, product_type=ProductType.MEDICAL_DEVICE),
             dict(name="Digital Blood Pressure Monitor", generic_name="", brand="OmniCare",
-                 category="Supports & Devices", supplier="Nile Health Imports",
+                 category="Devices & Diagnostics", supplier="Nile Health Imports",
                  purchase_price="1450.00", selling_price="2190.00", quantity=6, reorder_level=2,
                  unit=Unit.PIECE, expiry_offset_days=None, product_type=ProductType.MEDICAL_DEVICE),
             dict(name="Baby Nappies Size 3 (pack of 40)", generic_name="", brand="SoftCare",
-                 category="Baby & Mother Care", supplier="Addis Pharma Distribution",
+                 category="Personal Care", supplier="Addis Pharma Distribution",
                  purchase_price="290.00", selling_price="430.00", quantity=25, reorder_level=6,
                  unit=Unit.PACK, expiry_offset_days=1460, product_type=ProductType.BABY_CARE),
             dict(name="Paracetamol 500mg", generic_name="Paracetamol", brand="Fenac",
-                 category="Analgesics", supplier="Addis Pharma Distribution",
+                 category="Analgesics & Antipyretics", supplier="Addis Pharma Distribution",
                  purchase_price="1.50", selling_price="3.00", quantity=500, reorder_level=50,
                  unit=Unit.TABLET, expiry_offset_days=540),
             dict(name="Amoxicillin 250mg", generic_name="Amoxicillin", brand="Amoxil",
@@ -108,11 +92,11 @@ class Command(BaseCommand):
                  purchase_price="2.00", selling_price="4.50", quantity=200, reorder_level=25,
                  unit=Unit.TABLET, expiry_offset_days=365),
             dict(name="Vitamin C 1000mg", generic_name="Ascorbic Acid", brand="Cevit",
-                 category="Vitamins & Supplements", supplier="Addis Pharma Distribution",
+                 category="Vitamins & Minerals", supplier="Addis Pharma Distribution",
                  purchase_price="3.20", selling_price="6.00", quantity=150, reorder_level=20,
                  unit=Unit.TABLET, expiry_offset_days=-10),  # already expired, for testing
             dict(name="Cough Syrup 100ml", generic_name="Dextromethorphan", brand="Benylin",
-                 category="Cough & Cold", supplier="EthioMed Suppliers",
+                 category="Respiratory", supplier="EthioMed Suppliers",
                  purchase_price="15.00", selling_price="28.00", quantity=45, reorder_level=15,
                  unit=Unit.BOTTLE, expiry_offset_days=200),
         ]
@@ -155,6 +139,9 @@ class Command(BaseCommand):
                     ))
                     continue
 
+            standard = (catalogue_product.category if catalogue_product else None) or (
+                CatalogueCategory.objects.get_or_create(name=data["category"])[0])
+
             Medicine.objects.create(
                 product_type=product_type,
                 catalogue_product=catalogue_product,
@@ -162,7 +149,8 @@ class Command(BaseCommand):
                 name=data["name"],
                 generic_name=data["generic_name"],
                 brand=data["brand"],
-                category=categories[data["category"]],
+                strength=data["name"].split()[-1] if catalogue_product else "",
+                category=pharmacy_category(standard),
                 supplier=suppliers[data["supplier"]],
                 purchase_price=data["purchase_price"],
                 selling_price=data["selling_price"],

@@ -10,7 +10,7 @@ from apps.accounts.models import phone_validator
 class Customer(OrganizationOwnedModel):
     name = models.CharField(max_length=200, verbose_name=_("Customer Name"), db_index=True)
     phone = models.CharField(
-        max_length=20, unique=True, db_index=True, validators=[phone_validator],
+        max_length=20, db_index=True, validators=[phone_validator],
         verbose_name=_("Phone"),
         help_text=_("Must be unique — the phone number is how a returning customer "
                     "is identified, so duplicates would split their history and "
@@ -24,10 +24,17 @@ class Customer(OrganizationOwnedModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    unique_within_organization = ("phone",)
+
     class Meta:
         verbose_name = _("Customer")
         verbose_name_plural = _("Customers")
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "phone"], name="unique_customer_phone_per_organization"
+            ),
+        ]
 
     def __str__(self):
         return self.name

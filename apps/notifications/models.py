@@ -20,6 +20,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.organizations.models import OrganizationOwnedModel
+
 
 class NotificationType(models.TextChoices):
     LOW_STOCK = "LOW_STOCK", _("Low Stock")
@@ -37,7 +39,7 @@ class Severity(models.TextChoices):
     CRITICAL = "CRITICAL", _("Critical")
 
 
-class Notification(models.Model):
+class Notification(OrganizationOwnedModel):
     branch = models.ForeignKey(
         "branches.Branch", on_delete=models.CASCADE, null=True, blank=True,
         related_name="notifications", verbose_name=_("Branch"),

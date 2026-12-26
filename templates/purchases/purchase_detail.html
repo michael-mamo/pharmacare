@@ -23,6 +23,8 @@
             <thead>
                 <tr>
                     <th>{% trans "Medicine" %}</th>
+                    <th>{% trans "Batch Number" %}</th>
+                    <th>{% trans "Expiry Date" %}</th>
                     <th>{% trans "Quantity" %}</th>
                     <th>{% trans "Purchase Price" %}</th>
                     <th>{% trans "Discount" %}</th>
@@ -34,6 +36,8 @@
                 {% for item in purchase.items.all %}
                 <tr>
                     <td>{{ item.medicine.name }}</td>
+                    <td>{{ item.batch_number|default:"—" }}</td>
+                    <td>{{ item.expiry_date|date:"Y-m-d"|default:"—" }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.purchase_price }} {{ PHARMACY_CURRENCY }}</td>
                     <td>{{ item.discount_percent }}%</td>
@@ -44,7 +48,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="5" class="text-end">{% trans "Total" %}</th>
+                    <th colspan="7" class="text-end">{% trans "Total" %}</th>
                     <th class="text-end">{{ purchase.total_amount }} {{ PHARMACY_CURRENCY }}</th>
                 </tr>
             </tfoot>

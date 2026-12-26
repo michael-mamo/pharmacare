@@ -4,36 +4,133 @@
 {% block page_heading %}{% if object %}{% trans "Edit Medicine" %}{% else %}{% trans "Add Medicine" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="panel">
-    <h4 class="brand-font mb-3">{% if object %}{% trans "Edit Medicine" %}{% else %}{% trans "Add New Medicine" %}{% endif %}</h4>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form|crispy }}
-                <button type="submit" class="btn btn-brand w-100 mt-2"><i class="fa-solid fa-check me-2"></i>{% trans "Save Medicine" %}</button>
-    </form>
-    <a href="{% url 'medicine:medicine_list' %}" class="btn btn-link mt-2"><i class="fa-solid fa-arrow-left me-1"></i>{% trans "Back to medicines" %}</a>
+  <h4 class="brand-font mb-3">{% if object %}{% trans "Edit Medicine" %}{% else %}{% trans "Add New Medicine" %}{% endif %}</h4>
+  <form method="post" enctype="multipart/form-data" id="medicineForm"
+        data-info-url="{% url 'medicine:catalogue_info' 0 %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+    {{ form.catalogue_product|as_crispy_field }}
+
+    <div id="fromCatalogue" class="note mb-3 d-none">
+      <div class="row g-3">
+        <div class="col-md-4"><div class="text-muted small">{% trans "Product Name" %}</div><div class="fw-semibold" id="showName">—</div></div>
+        <div class="col-md-4"><div class="text-muted small">{% trans "Generic Name" %}</div><div class="fw-semibold" id="showGeneric">—</div></div>
+        <div class="col-md-4"><div class="text-muted small">{% trans "Category" %}</div><div class="fw-semibold" id="showCategory">—</div></div>
+      </div>
+    </div>
+
+    <div class="form-check mb-3" id="manualToggleWrap">
+      <input type="checkbox" class="form-check-input" id="manualToggle">
+      <label class="form-check-label" for="manualToggle">{% trans "Not a medicine (cosmetic, dressing, device): type the name myself" %}</label>
+    </div>
+
+    <div id="manualFields">
+      <div class="row">
+        <div class="col-md-4">{{ form.product_type|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.name|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.generic_name|as_crispy_field }}</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6" id="strengthWrap">{{ form.strength|as_crispy_field }}<datalist id="strengthOptions"></datalist></div>
+      <div class="col-md-6">{{ form.brand|as_crispy_field }}</div>
+      <div class="col-md-6" id="categoryWrap">{{ form.category|as_crispy_field }}</div>
+      <div class="col-md-6">{{ form.supplier|as_crispy_field }}</div>
+      <div class="col-md-6">{{ form.barcode|as_crispy_field }}</div>
+      <div class="col-md-6">{{ form.batch_number|as_crispy_field }}</div>
+      <div class="col-md-6">{{ form.manufacturing_date|as_crispy_field }}</div>
+      <div class="col-md-6">{{ form.expiry_date|as_crispy_field }}</div>
+    </div>
+    <div class="row">
+      {% if form.purchase_price %}<div class="col-md-3">{{ form.purchase_price|as_crispy_field }}</div>{% endif %}
+      <div class="col-md-3">{{ form.selling_price|as_crispy_field }}</div>
+      <div class="col-md-3">{{ form.tax_percent|as_crispy_field }}</div>
+      <div class="col-md-3">{{ form.discount_percent|as_crispy_field }}</div>
+    </div>
+    <div class="row">
+      <div class="col-md-4">{{ form.quantity|as_crispy_field }}</div>
+      <div class="col-md-4">{{ form.reorder_level|as_crispy_field }}</div>
+      <div class="col-md-4">{{ form.unit|as_crispy_field }}</div>
+    </div>
+    {{ form.description|as_crispy_field }}
+    {{ form.image|as_crispy_field }}
+    {{ form.requires_prescription|as_crispy_field }}
+    {{ form.is_active|as_crispy_field }}
+    <button type="submit" class="btn btn-brand w-100 mt-2"><i class="fa-solid fa-check me-2"></i>{% trans "Save Medicine" %}</button>
+  </form>
+  <a href="{% url 'medicine:medicine_list' %}" class="btn btn-link mt-2"><i class="fa-solid fa-arrow-left me-1"></i>{% trans "Back to medicines" %}</a>
 </div>
 <script>
-// Once a catalogue entry is picked, Name/Generic Name are locked server-side
-// (Medicine.clean() overwrites them from the catalogue record) — grey the
-// fields out here too so the form doesn't look like typing them still does
-// something. Purely cosmetic; the real enforcement is in the model.
+// Shows what the catalogue will supply and hides what no longer needs typing.
+// Display only: the server fills in the name, generic name and category itself.
 document.addEventListener("DOMContentLoaded", function () {
-  const catalogueSelect = document.getElementById("id_catalogue_product");
-  const nameField = document.getElementById("id_name");
-  const genericField = document.getElementById("id_generic_name");
-  if (!catalogueSelect || !nameField || !genericField) return;
+  const $ = (id) => document.getElementById(id);
+  const form = $("medicineForm"), picker = $("id_catalogue_product");
+  const strength = $("id_strength"), brand = $("id_brand"), toggle = $("manualToggle");
+  let entry = null;
+  strength.setAttribute("list", "strengthOptions");
+  const show = (id, visible) => $(id).classList.toggle("d-none", !visible);
 
-  function sync() {
-    const linked = !!catalogueSelect.value;
-    [nameField, genericField].forEach(function (field) {
-      field.classList.toggle("bg-light", linked);
-      field.title = linked
-        ? "{% trans 'Locked to the selected catalogue entry' %}"
-        : "";
-    });
+  // Open the typed-in fields when this product already uses them.
+  toggle.checked = !picker.value && (!!$("id_name").value || $("id_product_type").value !== "MEDICINE");
+
+  function render() {
+    const linked = !!picker.value;
+    show("fromCatalogue", linked && entry);
+    show("manualToggleWrap", !linked);
+    show("manualFields", !linked && toggle.checked);
+    show("strengthWrap", linked);
+    show("categoryWrap", !(linked && entry && entry.category));
+    brand.readOnly = !!(linked && entry && entry.brand);
+    if (!linked || !entry) return;
+    let name = entry.brand || entry.generic_name;
+    if (strength.value.trim()) name += " " + strength.value.trim();
+    if (brand.value.trim() && !entry.brand) name += " (" + brand.value.trim() + ")";
+    $("showName").textContent = name;
+    $("showGeneric").textContent = entry.generic_name;
+    $("showCategory").textContent = entry.category || "—";
   }
-  sync();
-  catalogueSelect.addEventListener("change", sync);
+
+  function load(userPicked) {
+    entry = null;
+    render();
+    const id = picker.value;
+    if (!id) return;
+    fetch(form.dataset.infoUrl.replace("/0/", "/" + id + "/"))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => {
+        if (picker.value !== id) return;  // another entry was picked meanwhile
+        entry = data;
+        $("strengthOptions").replaceChildren(...data.strengths.map((s) => new Option(s, s)));
+        if (userPicked) {
+          strength.value = data.several_strengths ? "" : (data.strengths[0] || "");
+          brand.value = data.brand;
+          if (data.barcode) $("id_barcode").value = data.barcode;
+          $("id_requires_prescription").checked = data.requires_prescription;
+          const unit = $("id_unit");
+          if ([...unit.options].some((o) => o.value === data.unit)) {
+            unit.tomselect ? unit.tomselect.setValue(data.unit) : (unit.value = data.unit);
+          }
+        }
+        render();
+      })
+      .catch(() => {});  // the preview is a convenience; saving still works
+  }
+
+  picker.addEventListener("change", () => load(true));
+  strength.addEventListener("input", render);
+  brand.addEventListener("input", render);
+  toggle.addEventListener("change", function () {
+    const type = $("id_product_type");
+    const value = toggle.checked ? "COSMETIC" : "MEDICINE";
+    type.tomselect ? type.tomselect.setValue(value) : (type.value = value);
+    render();
+  });
+  // A scanner types the number and presses Enter, which would submit the form.
+  $("id_barcode").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+  load({{ prefilled|yesno:"true,false" }});
 });
 </script>
 {% endblock %}

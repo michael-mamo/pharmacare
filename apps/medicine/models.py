@@ -24,15 +24,22 @@ from apps.organizations.models import OrganizationOwnedModel
 
 
 class Category(OrganizationOwnedModel):
-    name = models.CharField(max_length=120, unique=True, verbose_name=_("Category Name"))
+    name = models.CharField(max_length=120, verbose_name=_("Category Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    unique_within_organization = ("name",)
 
     class Meta:
         verbose_name = _("Category")
         verbose_name_plural = _("Categories")
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"], name="unique_category_per_organization"
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -102,7 +109,7 @@ class Medicine(OrganizationOwnedModel):
         help_text=_("Auto-generated on save (e.g. MED-000001)."),
     )
     barcode = models.CharField(
-        max_length=32, blank=True, null=True, unique=True,
+        max_length=32, blank=True, null=True,
         validators=[barcode_validator], verbose_name=_("Barcode"),
     )
     catalogue_product = models.ForeignKey(
@@ -121,6 +128,10 @@ class Medicine(OrganizationOwnedModel):
     )
     name = models.CharField(max_length=200, verbose_name=_("Product Name"), db_index=True)
     generic_name = models.CharField(max_length=200, blank=True, verbose_name=_("Generic Name"))
+    strength = models.CharField(
+        max_length=200, blank=True, verbose_name=_("Strength"),
+        help_text=_("The strength printed on the pack, e.g. 500mg."),
+    )
     brand = models.CharField(max_length=150, blank=True, verbose_name=_("Brand"))
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="medicines", verbose_name=_("Category")
@@ -173,6 +184,8 @@ class Medicine(OrganizationOwnedModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    unique_within_organization = ("barcode",)
+
     class Meta:
         verbose_name = _("Product")
         verbose_name_plural = _("Products")
@@ -184,6 +197,9 @@ class Medicine(OrganizationOwnedModel):
             models.Index(fields=["product_type"]),
         ]
         constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "barcode"], name="unique_barcode_per_organization"
+            ),
             models.CheckConstraint(
                 condition=models.Q(selling_price__gte=0), name="medicine_selling_price_non_negative"
             ),
@@ -195,23 +211,32 @@ class Medicine(OrganizationOwnedModel):
     def get_absolute_url(self):
         return reverse("medicine:medicine_detail", kwargs={"pk": self.pk})
 
+    def apply_catalogue_identity(self):
+        """Copies the name, generic name and brand from the linked catalogue
+        entry. A pharmacy chooses which strength (and, for an entry with no
+        brand, which brand) it stocks, but never types the name, so the same
+        medicine reads the same at every pharmacy."""
+        product = self.catalogue_product
+        self.generic_name = product.generic_name
+        if product.brand_name:
+            self.brand = product.brand_name
+        if not self.strength and not product.has_several_strengths:
+            self.strength = product.strength
+        if not self.strength and product.has_several_strengths and self.name:
+            return  # linked before strengths were recorded: keep its name
+        name = product.brand_name or product.generic_name
+        if self.strength or product.strength:
+            name = f"{name} {self.strength or product.strength}"
+        if self.brand and not product.brand_name:
+            name = f"{name} ({self.brand})"
+        self.name = name[:200]
+
     def full_clean(self, *args, **kwargs):
-        """Locks name/generic_name/brand to the linked catalogue record
-        *before* field-level validation runs, so a blank `name` on a
-        catalogue-linked medicine is filled in time to pass the "required"
-        check in clean_fields() — clean() below runs too late for that,
-        since Django validates individual fields first and only calls
-        clean() afterwards. Applies on every entry path (this form, the
-        "Register from Catalogue" screen, Django admin, future imports),
-        because a pharmacy can price a catalogue product however it likes
-        but cannot rename it — the whole point of linking is that the same
-        molecule always reads the same across every pharmacy."""
+        """Fills the catalogue identity in *before* field validation runs, so
+        a blank `name` passes the "required" check. Being on the model, it
+        covers every entry path: the form, Django admin and imports."""
         if self.catalogue_product_id:
-            cp = self.catalogue_product
-            self.generic_name = cp.generic_name
-            self.brand = cp.brand_name
-            if not self.name:
-                self.name = cp.short_name
+            self.apply_catalogue_identity()
         return super().full_clean(*args, **kwargs)
 
     def clean(self):
@@ -230,29 +255,26 @@ class Medicine(OrganizationOwnedModel):
                 )
             })
 
-        # Linking a Medicine to the catalogue is strongly recommended, not
-        # required: the shared catalogue is a ~600-item essential-medicines
-        # list (see docs/CATALOGUE_IMPORT.md), and a real pharmacy legitimately
-        # stocks plenty of genuine medicines that simply aren't on it. Blocking
-        # those outright would just push pharmacies toward miscategorising
-        # real stock as "Other" to get around the rule — worse than the
-        # inconsistency it was meant to prevent. So an unlinked Medicine is
-        # allowed; it's flagged instead (see is_standardized / the "Not
-        # Standardised" badge in the medicine list and detail templates,
-        # and the warning message shown on save in MedicineCreateView) so
-        # it stays visible and easy to reconcile against the catalogue
-        # later, rather than silently blending in.
+        # New medicines must be linked (MedicineForm enforces it). Not checked
+        # here, because medicines typed in before that rule must stay editable.
+        #
+        # One entry may be stocked in several strengths or brands; the same
+        # strength and brand twice is a duplicate.
         if self.catalogue_product_id:
-            already = Medicine.objects.filter(
+            def identity(medicine):
+                return ["".join(value.lower().split())
+                        for value in (medicine.strength, medicine.brand)]
+
+            for other in Medicine.objects.filter(
                 catalogue_product_id=self.catalogue_product_id
-            ).exclude(pk=self.pk).first()
-            if already:
-                raise ValidationError({
-                    "catalogue_product": _(
-                        '"%(name)s" is already registered as %(code)s. Edit that '
-                        "product instead of registering it a second time."
-                    ) % {"name": self.catalogue_product.display_name, "code": already.code}
-                })
+            ).exclude(pk=self.pk):
+                if identity(other) == identity(self):
+                    raise ValidationError({
+                        "catalogue_product": _(
+                            '"%(name)s" is already registered as %(code)s. Edit that '
+                            "product instead of registering it a second time."
+                        ) % {"name": self.name, "code": other.code}
+                    })
 
     @property
     def is_standardized(self):
@@ -342,6 +364,11 @@ class Medicine(OrganizationOwnedModel):
         """Pharmacy-wide low-stock check, using the rolled-up total. For a
         per-branch answer use `is_low_stock_at(branch)`."""
         return self.quantity <= self.reorder_level
+
+    @property
+    def needs_expiry_date(self):
+        """Whether each delivery of this product must carry an expiry date."""
+        return self.product_type not in ProductType.non_expiring_types()
 
     @property
     def has_expiry(self):
